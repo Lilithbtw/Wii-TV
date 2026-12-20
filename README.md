@@ -10,10 +10,10 @@ Español: [README.es.md](README.es.md)
 
 ## Home screen and WiiOS
 
-Home is a plain, ad-free screen in the style of [Ansub/tv-detox](https://github.com/Ansub/tv-detox) (`HomeActivity`): a big clock and the date, a network icon, one row of 16:9 app tiles that scrolls sideways, then the TV's HDMI inputs, **Settings**, **Reorganize** and **Add app**, on a dark painted gradient. Nothing is suggested or advertised.
+Home is a plain, ad-free screen in the style of [Ansub/tv-detox](https://github.com/Ansub/tv-detox) (`HomeActivity`): a big clock and the date, a network icon, one row of 16:9 app tiles that scrolls sideways, then the TV's HDMI inputs, **Settings** and **Reorganize**, on a dark painted gradient. Nothing is suggested or advertised.
 
 - **WiiOS is an app, not the home screen.** It's the first tile on Home (and has its own tile in the TV's app row). Opening it plays the welcome screen and shows the channel menu; Back on the bare menu returns to Home.
-- **Your tiles.** WiiOS is always the first app. Until you change anything, up to five installed TV apps follow it. **Reorganize** lets you pick up any other app with OK, carry it anywhere along the row with ◀ ▶ and put it down with OK; Back when you're done. Hold OK (or press Menu) on an app for **Remove from Home** and **App info**. **Add app** extends the row in place: past a thin divider come the installed apps that aren't on Home yet; OK on one adds it to the end of your apps, Back puts the rest away.
+- **Your tiles.** WiiOS is always the first app. Until you change anything, up to five installed TV apps follow it. **Reorganize** adds every other installed app to the row, past a thin divider. Pick any app up with OK, carry it with ◀ ▶ anywhere (in front of the divider it's on Home, past it it's off) and put it down with OK; Back when you're done. Hold OK (or press Menu) on an app for **Remove from Home** and **App info**.
 - **Settings tile.** The TV's own settings, the wallpaper (Dusk, Night, Forest, Graphite) and **Choose an interface**.
 - The install script makes **Home** the TV's home screen. Everything below about the channel menu happens inside WiiOS.
 

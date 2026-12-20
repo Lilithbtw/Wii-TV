@@ -72,8 +72,9 @@ import java.util.Set;
  * (with its welcome screen) whenever it's picked. Its Back on the channel menu comes back here.
  *
  * Laid out for 1920x1080 and scaled to the screen. The apps are one row that scrolls sideways, WiiOS always
- * first. The Reorganize tile lets you pick up any other app and carry it anywhere along the row; hold OK
- * (or press Menu) on an app to remove it; the Add app tile puts any installed app on the screen.
+ * first. The Reorganize tile adds every other installed app to the row past a divider: pick any app up and
+ * carry it anywhere, across the divider to put it on Home or take it off. Hold OK (or Menu) on an app for
+ * Remove from Home and App info.
  */
 public class HomeActivity extends Activity {
     static final String PREFS = "home";
@@ -114,11 +115,8 @@ public class HomeActivity extends Activity {
     private TextView organizeHint;
     /** The app tile being moved with the arrows, or null. */
     private View moving;
-    /** Add app: the row shows, past a divider, the apps you can add. */
-    private boolean adding;
+    /** Reorganizing: the line between your apps and the ones not on Home. */
     private View divider;
-    /** The last app added this time, to land on afterwards. */
-    private String addedNow;
     private ImageView network;
     private Typeface regular, semibold;
     private boolean resumed;
@@ -231,7 +229,6 @@ public class HomeActivity extends Activity {
         // Home pressed while already here: back to the top, on the first tile.
         if (resumed && cameAsHome) {
             endOrganize();
-            endAdding();
             scroll.smoothScrollTo(0, 0);
             if (appScroll != null) appScroll.smoothScrollTo(0, 0);
             View first = page.findViewWithTag(firstAppKey());
@@ -332,7 +329,7 @@ public class HomeActivity extends Activity {
 
         moving = null;
         organizing = false;
-        adding = false;
+        divider = null;
         List<Tile> apps = appTiles();
         List<Tile> bottom = bottomTiles();
 
@@ -618,7 +615,7 @@ public class HomeActivity extends Activity {
         return keys.isEmpty() ? "settings" : keys.get(0);
     }
 
-    /** The TV's inputs (on a TV), Settings and Add app. */
+    /** The TV's inputs (on a TV), Settings and Reorganize. */
     private List<Tile> bottomTiles() {
         List<Tile> out = new ArrayList<>();
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -651,8 +648,6 @@ public class HomeActivity extends Activity {
                 this::homeSettings, false));
         out.add(new Tile("reorganize", getString(R.string.home_reorganize), null, icon(R.drawable.ic_reorganize),
                 this::startOrganize, false));
-        out.add(new Tile("add", getString(R.string.home_add_app), null, icon(R.drawable.ic_add),
-                this::addApp, false));
         return out;
     }
 
@@ -731,48 +726,88 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * The Reorganize tile: the app row only, WiiOS and the row below dimmed and out of reach. OK picks up the
-     * app in focus (see startMove), Back leaves.
+     * The Reorganize tile: the app row shows your apps, a thin divider, then every installed app that isn't on
+     * Home. OK picks one up and ◀ ▶ carry it anywhere, across the divider too: in front of it the app is on
+     * Home, past it it isn't. OK puts it down, Back finishes. WiiOS stays first; the row below is out of reach.
      */
     private void startOrganize() {
-        if (appRow == null || appRow.getChildCount() < (WIIOS.equals(keyAt(0)) ? 3 : 2)) {
+        if (appRow == null) return;
+        Map<String, Tile> installed = installedApps();
+        List<String> keys = appKeys(installed);
+        List<Tile> others = new ArrayList<>();
+        for (Tile t : installed.values()) if (!keys.contains(t.key)) others.add(t);
+        boolean wiios = WIIOS.equals(keyAt(0));
+        if (others.isEmpty() && appRow.getChildCount() <= (wiios ? 1 : 0)) {
             Toast.makeText(this, R.string.home_reorganize_none, Toast.LENGTH_SHORT).show();
             return;
         }
+        Collections.sort(others, (x, y) -> x.label.compareToIgnoreCase(y.label));
         organizing = true;
+        divider = dividerCell();
+        appRow.addView(divider);
+        for (Tile t : others) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(TILE_W), px(ROW_STEP));
+            lp.rightMargin = px(GAP);
+            appRow.addView(cell(t), lp);
+        }
         organizeHint.setText(R.string.home_reorganize_hint);
         organizeHint.setVisibility(View.VISIBLE);
         bottomRow.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         bottomRow.animate().alpha(0.35f).setDuration(180).start();
-        if (WIIOS.equals(keyAt(0))) tileAt(0).setFocusable(false);
-        View first = tileAt(WIIOS.equals(keyAt(0)) ? 1 : 0);
-        if (first != null) first.requestFocus();
+        if (wiios) tileAt(0).setFocusable(false);
+        // The first app that can be picked up: your first, or past the divider when only WiiOS is on Home.
+        for (int i = 0; i < appRow.getChildCount(); i++) {
+            View t = tileAt(i);
+            if (t != null && t.isFocusable()) {
+                t.requestFocus();
+                break;
+            }
+        }
         organizeLook(null);
     }
 
+    /** Back: the order is already saved; the row goes back to your apps only. */
     private void endOrganize() {
         endMove();
         if (!organizing) return;
         organizing = false;
-        if (organizeHint != null) organizeHint.setVisibility(View.GONE);
-        if (bottomRow != null) {
-            bottomRow.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            bottomRow.animate().alpha(1f).setDuration(180).start();
-        }
-        if (appRow != null && appRow.getChildCount() > 0) tileAt(0).setFocusable(true);
-        organizeLook(null);
+        divider = null;
+        View f = getCurrentFocus();
+        String key = f != null && f.getTag() instanceof String ? (String) f.getTag() : null;
+        focusKey = key != null && currentKeys().contains(key) ? key : "reorganize";
+        build();
+    }
+
+    /** The divider between your apps and the others: a thin upright line as tall as a tile. */
+    private View dividerCell() {
+        FrameLayout cell = new FrameLayout(this);
+        View line = new View(this);
+        GradientDrawable bar = new GradientDrawable();
+        bar.setColor(0x66FFFFFF);
+        bar.setCornerRadius(px(2));
+        line.setBackground(bar);
+        cell.addView(line, new FrameLayout.LayoutParams(px(4), px(TILE_H)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(4), px(ROW_STEP));
+        lp.rightMargin = px(GAP);
+        cell.setLayoutParams(lp);
+        return cell;
     }
 
     /**
-     * How the app row looks: all there normally; WiiOS dimmed while reorganizing; and while an app is carried,
-     * that one lifted and the rest dimmed.
+     * How the app row looks. Normally all there. Reorganizing: WiiOS dimmed, the apps past the divider half
+     * dimmed (they aren't on Home). Carrying an app: that one lifted, everything but it and the divider dimmed.
      */
     private void organizeLook(View lifted) {
         if (appRow == null) return;
+        int dividerAt = divider == null ? -1 : appRow.indexOfChild(divider);
         for (int i = 0; i < appRow.getChildCount(); i++) {
             View cell = appRow.getChildAt(i);
-            boolean fixed = WIIOS.equals(keyAt(i));
-            float alpha = lifted != null ? (cell == lifted ? 1f : 0.35f) : (organizing && fixed ? 0.35f : 1f);
+            float alpha;
+            if (lifted != null) alpha = cell == lifted || cell == divider ? 1f : 0.35f;
+            else if (!organizing) alpha = 1f;
+            else if (WIIOS.equals(keyAt(i))) alpha = 0.35f;
+            else if (dividerAt >= 0 && i > dividerAt) alpha = 0.55f;
+            else alpha = 1f;
             cell.animate().alpha(alpha).translationY(cell == lifted ? -px(22) : 0).setDuration(180).start();
         }
     }
@@ -780,8 +815,8 @@ public class HomeActivity extends Activity {
     /** Picks up the app: it lifts above the row with a white outline and follows ◀ ▶ until OK or Back. */
     private void startMove(View tile) {
         // Only an app in the app row, and never WiiOS.
-        if (tile == null || WIIOS.equals(tile.getTag()) || !(tile.getParent() instanceof View)
-                || ((View) tile.getParent()).getParent() != appRow) return;
+        if (tile == null || !(tile.getTag() instanceof String) || WIIOS.equals(tile.getTag())
+                || !(tile.getParent() instanceof View) || ((View) tile.getParent()).getParent() != appRow) return;
         GradientDrawable outline = new GradientDrawable();
         outline.setCornerRadius(px(RADIUS));
         outline.setStroke(Math.max(2, px(4)), 0xFFFFFFFF);
@@ -790,12 +825,23 @@ public class HomeActivity extends Activity {
         organizeLook((View) tile.getParent());
     }
 
-    /** Puts the app down where it is (still reorganizing). */
+    /** Puts the app down where it is, and saves: the apps in front of the divider are Home's, in that order. */
     private void endMove() {
         if (moving == null) return;
         moving.setForeground(null);
         moving = null;
         organizeLook(null);
+        saveOrder();
+    }
+
+    private void saveOrder() {
+        List<String> keys = new ArrayList<>();
+        for (int i = 0; i < appRow.getChildCount(); i++) {
+            if (appRow.getChildAt(i) == divider) break;
+            String k = keyAt(i);
+            if (!k.isEmpty()) keys.add(k);
+        }
+        saveKeys(keys);
     }
 
     private View tileAt(int index) {
@@ -803,7 +849,7 @@ public class HomeActivity extends Activity {
         return cell instanceof ViewGroup ? ((ViewGroup) cell).getChildAt(0) : null;
     }
 
-    /** One place left or right; never in front of WiiOS. Saved at once. */
+    /** One place left or right, past the divider too; never in front of WiiOS. */
     private void shift(int by) {
         View cell = (View) moving.getParent();
         int i = appRow.indexOfChild(cell);
@@ -813,9 +859,7 @@ public class HomeActivity extends Activity {
         appRow.removeViewAt(i);
         appRow.addView(cell, j);
         moving.requestFocus();
-        List<String> keys = new ArrayList<>();
-        for (int k = 0; k < appRow.getChildCount(); k++) keys.add(keyAt(k));
-        saveKeys(keys);
+        organizeLook(cell);
     }
 
     /** The key of the app row's tile at this place. */
@@ -834,17 +878,6 @@ public class HomeActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
-        // Add app: Back puts the extra apps away; ▲ ▼ and Menu have nothing to do meanwhile.
-        if (adding) {
-            if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE) {
-                if (event.getAction() == KeyEvent.ACTION_UP) endAdding();
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_DPAD_UP
-                    || code == KeyEvent.KEYCODE_DPAD_DOWN) {
-                return true;
-            }
-        }
         // ◀ ▶ stay in their row: at either end they stop, instead of jumping to a tile in the other row.
         if (moving == null && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             View f = getCurrentFocus();
@@ -902,93 +935,6 @@ public class HomeActivity extends Activity {
             default:
                 return super.dispatchKeyEvent(event);
         }
-    }
-
-    /**
-     * Add app: the app row grows in place. After your apps comes a thin divider, then every installed app that
-     * isn't on Home yet; your apps and the row below dim meanwhile. OK on one moves it in front of the divider,
-     * Back puts the rest away.
-     */
-    private void addApp() {
-        Map<String, Tile> installed = installedApps();
-        List<String> keys = appKeys(installed);
-        List<Tile> missing = new ArrayList<>();
-        for (Tile t : installed.values()) if (!keys.contains(t.key)) missing.add(t);
-        if (missing.isEmpty()) {
-            Toast.makeText(this, R.string.home_all_added, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Collections.sort(missing, (a, b) -> a.label.compareToIgnoreCase(b.label));
-        adding = true;
-        addedNow = null;
-        // Your apps: dimmed and out of reach while you pick.
-        for (int i = 0; i < appRow.getChildCount(); i++) {
-            appRow.getChildAt(i).animate().alpha(0.35f).setDuration(180).start();
-            View tile = tileAt(i);
-            if (tile != null) tile.setFocusable(false);
-        }
-        divider = dividerCell();
-        appRow.addView(divider);
-        for (Tile t : missing) {
-            Tile pick = new Tile(t.key, t.label, t.banner, t.icon, () -> addFromRow(t.key), false);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(TILE_W), px(ROW_STEP));
-            lp.rightMargin = px(GAP);
-            appRow.addView(cell(pick), lp);
-        }
-        organizeHint.setText(R.string.home_add_hint);
-        organizeHint.setVisibility(View.VISIBLE);
-        bottomRow.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        bottomRow.animate().alpha(0.35f).setDuration(180).start();
-        View first = tileAt(appRow.indexOfChild(divider) + 1);
-        if (first != null) first.requestFocus();
-    }
-
-    /** The divider between your apps and the ones you can add: a thin upright line as tall as a tile. */
-    private View dividerCell() {
-        FrameLayout cell = new FrameLayout(this);
-        View line = new View(this);
-        GradientDrawable bar = new GradientDrawable();
-        bar.setColor(0x66FFFFFF);
-        bar.setCornerRadius(px(2));
-        line.setBackground(bar);
-        cell.addView(line, new FrameLayout.LayoutParams(px(4), px(TILE_H)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(4), px(ROW_STEP));
-        lp.rightMargin = px(GAP);
-        cell.setLayoutParams(lp);
-        return cell;
-    }
-
-    /** OK on an app past the divider: it joins your apps, at the end, in front of the divider. */
-    private void addFromRow(String key) {
-        if (!adding) return;
-        View tile = appRow.findViewWithTag(key);
-        if (tile == null) return;
-        View cell = (View) tile.getParent();
-        int at = appRow.indexOfChild(cell);
-        List<String> k = currentKeys();
-        if (!k.contains(key)) k.add(key);
-        saveKeys(k);
-        addedNow = key;
-        // Next in line gets the focus before this one moves out of the way.
-        View next = tileAt(at + 1);
-        if (next == null) next = at - 1 > appRow.indexOfChild(divider) ? tileAt(at - 1) : null;
-        appRow.removeView(cell);
-        appRow.addView(cell, appRow.indexOfChild(divider));
-        tile.setFocusable(false);
-        cell.animate().alpha(0.35f).setDuration(180).start();
-        if (next != null) {
-            next.requestFocus();
-        } else {
-            endAdding();   // nothing left to add
-        }
-    }
-
-    /** Back: the apps past the divider go away; focus on the app just added, or on Add app. */
-    private void endAdding() {
-        if (!adding) return;
-        adding = false;
-        focusKey = addedNow != null ? addedNow : "add";
-        build();
     }
 
     /** The Settings tile: the TV's settings, the wallpaper and the interface picker. */
