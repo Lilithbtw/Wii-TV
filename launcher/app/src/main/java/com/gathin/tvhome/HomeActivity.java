@@ -42,7 +42,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -115,6 +114,8 @@ public class HomeActivity extends Activity {
     private TextView organizeHint;
     /** The app tile being moved with the arrows, or null. */
     private View moving;
+    /** The Add app panel while it's open. */
+    private View addPanel;
     private ImageView network;
     private Typeface regular, semibold;
     private boolean resumed;
@@ -227,6 +228,7 @@ public class HomeActivity extends Activity {
         // Home pressed while already here: back to the top, on the first tile.
         if (resumed && cameAsHome) {
             endOrganize();
+            closeAddPanel();
             scroll.smoothScrollTo(0, 0);
             if (appScroll != null) appScroll.smoothScrollTo(0, 0);
             View first = page.findViewWithTag(firstAppKey());
@@ -826,8 +828,16 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        // ◀ ▶ stay in their row: at either end they stop, instead of jumping to a tile in the other row.
         int code = event.getKeyCode();
+        // The Add app panel: Back closes it; the Menu key has nothing to offer there.
+        if (addPanel != null) {
+            if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.getAction() == KeyEvent.ACTION_UP) closeAddPanel();
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_MENU) return true;
+        }
+        // ◀ ▶ stay in their row: at either end they stop, instead of jumping to a tile in the other row.
         if (moving == null && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             View f = getCurrentFocus();
             View row = rowOf(f);
@@ -897,74 +907,119 @@ public class HomeActivity extends Activity {
             return;
         }
         Collections.sort(missing, (a, b) -> a.label.compareToIgnoreCase(b.label));
-        PackageManager pm = getPackageManager();
-        Drawable[] logos = new Drawable[missing.size()];
-        BaseAdapter list = new BaseAdapter() {
-            @Override
-            public int getCount() {
-                return missing.size();
-            }
-
-            @Override
-            public Object getItem(int position) {
-                return missing.get(position);
-            }
-
-            @Override
-            public long getItemId(int position) {
-                return position;
-            }
-
-            @Override
-            public View getView(int position, View convert, ViewGroup parent) {
-                LinearLayout line = convert instanceof LinearLayout ? (LinearLayout) convert : appLine();
-                Tile t = missing.get(position);
-                // The app's own icon, loaded as its line first shows.
-                if (logos[position] == null) {
-                    try {
-                        logos[position] = pm.getApplicationIcon(t.key);
-                    } catch (PackageManager.NameNotFoundException | RuntimeException e) {
-                        logos[position] = t.icon != null ? t.icon : t.banner;
-                    }
-                }
-                ((ImageView) line.getChildAt(0)).setImageDrawable(logos[position]);
-                ((TextView) line.getChildAt(1)).setText(t.label);
-                return line;
-            }
-        };
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(R.string.home_add_app)
-                .setAdapter(list, (d, which) -> {
-                    Tile t = missing.get(which);
-                    List<String> k = currentKeys();
-                    k.add(t.key);
-                    saveKeys(k);
-                    focusKey = t.key;
-                    build();
-                })
-                .show();
+        showAddPanel(missing);
     }
 
-    /** One line of the Add app list: the app's logo, then its name. */
-    private LinearLayout appLine() {
-        LinearLayout line = new LinearLayout(this);
-        line.setOrientation(LinearLayout.HORIZONTAL);
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setMinimumHeight(px(88));
-        line.setPadding(px(32), px(12), px(32), px(12));
-        ImageView logo = new ImageView(this);
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        line.addView(logo, new LinearLayout.LayoutParams(px(60), px(60)));
-        TextView name = new TextView(this);
-        name.setTypeface(regular);
-        name.setTextColor(0xF0FFFFFF);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
-        name.setSingleLine(true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        nlp.leftMargin = px(28);
-        line.addView(name, nlp);
-        return line;
+    /**
+     * The Add app panel, over the whole screen in Home's own look: a title, then every app that isn't on Home
+     * as a frosted tile with its logo and name, six to a row, scrolling down. OK adds one, Back closes.
+     */
+    private void showAddPanel(List<Tile> missing) {
+        closeAddPanel();
+        PackageManager pm = getPackageManager();
+        FrameLayout panel = new FrameLayout(this);
+        panel.setBackgroundColor(0xEB0B0909);
+        panel.setClickable(true);
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setClipChildren(false);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.home_add_app);
+        title.setTypeface(semibold);
+        title.setTextColor(0xFFFFFFFF);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(64));
+        title.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = px(80);
+        tlp.leftMargin = px(MARGIN);
+        column.addView(title, tlp);
+
+        TextView hint = new TextView(this);
+        hint.setText(R.string.home_add_hint);
+        hint.setTypeface(regular);
+        hint.setTextColor(0xA8FFFFFF);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = px(14);
+        hlp.leftMargin = px(MARGIN);
+        column.addView(hint, hlp);
+
+        ScrollView list = new ScrollView(this);
+        list.setVerticalScrollBarEnabled(false);
+        list.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        list.setClipChildren(false);
+        list.setClipToPadding(false);
+        list.setVerticalFadingEdgeEnabled(true);
+        list.setFadingEdgeLength(px(64));
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setClipChildren(false);
+        grid.setClipToPadding(false);
+        grid.setPadding(px(MARGIN), px(40), px(MARGIN), px(MARGIN));
+        LinearLayout row = null;
+        for (int i = 0; i < missing.size(); i++) {
+            if (i % PER_ROW == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setClipChildren(false);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (i > 0) rlp.topMargin = px(GAP);
+                grid.addView(row, rlp);
+            }
+            Tile t = missing.get(i);
+            // The app's own icon as its logo, on a frosted tile like Home's buttons.
+            Drawable logo;
+            try {
+                logo = pm.getApplicationIcon(t.key);
+            } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+                logo = t.icon != null ? t.icon : t.banner;
+            }
+            Tile pick = new Tile(t.key, t.label, null, logo, () -> addToHome(t.key), false);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(px(TILE_W), px(TILE_H));
+            if (i % PER_ROW > 0) clp.leftMargin = px(GAP);
+            row.addView(cell(pick), clp);
+        }
+        list.addView(grid, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        column.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        panel.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Home behind it is out of reach while it's open.
+        page.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        root.addView(panel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        addPanel = panel;
+        panel.setAlpha(0f);
+        panel.animate().alpha(1f).setDuration(160).start();
+        View first = grid.findViewWithTag(missing.get(0).key);
+        if (first != null) first.requestFocus();
+    }
+
+    private void addToHome(String key) {
+        List<String> k = currentKeys();
+        if (!k.contains(key)) k.add(key);
+        saveKeys(k);
+        focusKey = key;
+        closeAddPanel();
+        build();
+    }
+
+    /** Closes the Add app panel, back on the Add app tile. */
+    private void closeAddPanel() {
+        if (addPanel == null) return;
+        View panel = addPanel;
+        addPanel = null;
+        ((ViewGroup) panel).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        page.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        View add = page.findViewWithTag("add");
+        if (add != null) add.requestFocus();
+        panel.animate().alpha(0f).setDuration(140).withEndAction(() -> root.removeView(panel)).start();
     }
 
     /** The Settings tile: the TV's settings, the wallpaper and the interface picker. */
