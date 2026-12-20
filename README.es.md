@@ -98,7 +98,7 @@ Cambiá lo que quieras y volvé a correr `launcher/build-and-install.sh`. Salvo 
 | Sonidos y música prendidos o apagados por defecto | `wii_sounds`, `wii_music` |
 | App de TV en vivo de la lista de entradas | `live_tv_package` |
 | App del botón SD | `sd_apps` (la primera instalada) |
-| Dónde busca versiones nuevas System Update | `update_repo` (por defecto `BuddyCrafted/Wii-TV`, que no tiene Inicio) |
+| Dónde buscan novedades System Update y el catálogo del Shop | `update_repo` (este fork, `Lilithbtw/Wii-TV`: cada push a `main` publica una versión) |
 | Textos de la pantalla de aviso de WiiOS | `wii_intro_title`, `wii_intro_body`, `wii_intro_continue` en `res/values*/strings.xml` (`values-es-rAR` usa voseo) |
 | Cómo suenan los sonidos | `tools/sounds/make_sounds.py` (corrélo con Python 3 y numpy) |
 | Colores, tamaños y posiciones de WiiOS | Constantes al principio de `WiiMenuView.java`; `WiiBase.java`, `WiiPalette.java` |

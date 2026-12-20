@@ -18,7 +18,7 @@ LG only lets apps outside its store in through its free **Developer Mode**, so i
 
 ## 2. Install WiiOS from a computer
 
-Download `WiiOS-webos.ipk` from the [latest release](https://github.com/BuddyCrafted/Wii-TV/releases/latest), then
+Download `WiiOS-webos.ipk` from the [latest release](https://github.com/Lilithbtw/Wii-TV/releases/latest), then
 either:
 
 - **webOS Dev Manager** (easiest): install [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop), add the
@@ -32,14 +32,14 @@ either:
   ```
 
 - **An Android phone instead of a computer**: install **Termux** (from F-Droid), then in it run `pkg install nodejs`,
-  `curl -LO https://github.com/BuddyCrafted/Wii-TV/releases/latest/download/WiiOS-webos.ipk`, and the three commands
+  `curl -LO https://github.com/Lilithbtw/Wii-TV/releases/latest/download/WiiOS-webos.ipk`, and the three commands
   above.
 - **An iPhone** (no LG tools needed): install **iSH Shell** from the App Store, allow it on the local network, and
   paste this as one line (with the TV's IP address), typing the passphrase when asked. It's done when it prints
   `"state": "installed"`; then ctrl-c.
 
   ```
-  apk add curl openssh-client && curl -L -o WiiOS-webos.ipk https://github.com/BuddyCrafted/Wii-TV/releases/latest/download/WiiOS-webos.ipk && curl -s -o webos_rsa http://<TV IP>:9991/webos_rsa && chmod 600 webos_rsa && eval $(ssh-agent) && ssh-add webos_rsa && cat WiiOS-webos.ipk | ssh -p 9922 -o StrictHostKeyChecking=no prisoner@<TV IP> "cat > /media/developer/temp/WiiOS-webos.ipk" && ssh -p 9922 -o StrictHostKeyChecking=no prisoner@<TV IP> 'luna-send-pub -i -f luna://com.webos.appInstallService/dev/install "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/media/developer/temp/WiiOS-webos.ipk\",\"subscribe\":true}"'
+  apk add curl openssh-client && curl -L -o WiiOS-webos.ipk https://github.com/Lilithbtw/Wii-TV/releases/latest/download/WiiOS-webos.ipk && curl -s -o webos_rsa http://<TV IP>:9991/webos_rsa && chmod 600 webos_rsa && eval $(ssh-agent) && ssh-add webos_rsa && cat WiiOS-webos.ipk | ssh -p 9922 -o StrictHostKeyChecking=no prisoner@<TV IP> "cat > /media/developer/temp/WiiOS-webos.ipk" && ssh -p 9922 -o StrictHostKeyChecking=no prisoner@<TV IP> 'luna-send-pub -i -f luna://com.webos.appInstallService/dev/install "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/media/developer/temp/WiiOS-webos.ipk\",\"subscribe\":true}"'
   ```
 
   (iSH's npm can't install LG's own tools, so this does what they do: fetches the TV's key, copies the app over and

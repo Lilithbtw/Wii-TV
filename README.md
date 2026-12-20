@@ -98,7 +98,7 @@ Change what you like and run `launcher/build-and-install.sh` again. Settings liv
 | Sounds / music on or off by default | `wii_sounds`, `wii_music` |
 | Live TV app in the inputs list | `live_tv_package` |
 | App behind the SD button | `sd_apps` (the first one installed) |
-| Where System Update looks for new builds | `update_repo` (by default `BuddyCrafted/Wii-TV`, which doesn't have Home) |
+| Where System Update and the Shop catalog look for new builds | `update_repo` (this fork, `Lilithbtw/Wii-TV`: each push to `main` publishes a release) |
 | WiiOS notice screen text | `wii_intro_title`, `wii_intro_body`, `wii_intro_continue` in `res/values*/strings.xml` |
 | How the sounds sound | `tools/sounds/make_sounds.py` (run it with Python 3 and numpy) |
 | WiiOS colours, sizes, positions | Constants at the top of `WiiMenuView.java`; `WiiBase.java`, `WiiPalette.java` |

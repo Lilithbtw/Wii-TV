@@ -195,7 +195,7 @@
     <bool name="wii_phone_apps">true</bool>
     <!-- Over-the-air updates: the GitHub repository whose releases (tag build-N, APK attached) are installed
          when newer. Settings > System Update; checked once a day while automatic updates are on. -->
-    <string name="update_repo" translatable="false">BuddyCrafted/Wii-TV</string>
+    <string name="update_repo" translatable="false">Lilithbtw/Wii-TV</string>
     <!-- The Forecast Channel: a built-in channel with today's weather on its tile. -->
     <bool name="forecast_channel">true</bool>
     <!-- What the SD button opens: the first of these that is installed. TVs have their own media player;

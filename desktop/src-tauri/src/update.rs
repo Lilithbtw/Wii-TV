@@ -10,7 +10,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::PathBuf;
 
-pub const REPO: &str = "BuddyCrafted/Wii-TV";
+pub const REPO: &str = "Lilithbtw/Wii-TV";
 
 pub fn build() -> u32 {
     option_env!("WIIOS_BUILD").and_then(|b| b.parse().ok()).unwrap_or(0)

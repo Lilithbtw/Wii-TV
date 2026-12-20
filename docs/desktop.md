@@ -6,7 +6,7 @@ music as the TV version, and it updates from the same GitHub releases.
 
 ## Download
 
-Every release on the [Releases page](https://github.com/BuddyCrafted/Wii-TV/releases) has one file per device:
+Every release on the [Releases page](https://github.com/Lilithbtw/Wii-TV/releases) has one file per device:
 
 | File | For |
 | --- | --- |
