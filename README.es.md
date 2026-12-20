@@ -7,7 +7,7 @@ Una pantalla de inicio tranquila para tu Android TV, con el menú de canales de 
 La pantalla de inicio (`HomeActivity`) es simple y sin publicidad, al estilo de [Ansub/tv-detox](https://github.com/Ansub/tv-detox): un reloj grande con la fecha, el ícono de la red, una fila de apps en mosaicos 16:9 que se desplaza de costado, y abajo las entradas HDMI, **Settings** y **Add app**, sobre un degradado oscuro.
 
 - **WiiOS es una app, no la pantalla de inicio.** Es el primer mosaico (y tiene su propio mosaico en la fila de apps de la TV). Al abrirla aparece la pantalla de aviso y el menú de canales; Atrás en el menú vuelve al inicio.
-- **Tus mosaicos.** WiiOS siempre es la primera. Mantené OK (o apretá Menú) sobre cualquier otra app para **Move** (◀ ▶ la llevan a cualquier lugar de la fila, OK la deja), sacarla o ver la info de la app; **Add app** agrega cualquier app instalada al final de la fila.
+- **Tus mosaicos.** WiiOS siempre es la primera. Con **Reorganize** levantás cualquier otra app con OK, la llevás con ◀ ▶ a cualquier lugar de la fila y la dejás con OK; Atrás para terminar. Mantené OK (o apretá Menú) sobre una app para sacarla o ver su info. **Add app** muestra las apps instaladas con su logo y agrega la que elijas al final de la fila.
 - El script de instalación deja **Home** como pantalla de inicio. Lo que sigue sobre el menú de canales pasa dentro de WiiOS.
 
 ![WiiOS en una Philips 65PUD7906](docs/wii-menu.jpg)

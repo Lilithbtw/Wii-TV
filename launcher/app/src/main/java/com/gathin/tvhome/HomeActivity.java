@@ -42,6 +42,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -72,8 +73,8 @@ import java.util.Set;
  * (with its welcome screen) whenever it's picked. Its Back on the channel menu comes back here.
  *
  * Laid out for 1920x1080 and scaled to the screen. The apps are one row that scrolls sideways, WiiOS always
- * first. Hold OK (or press Menu) on any other app to move it anywhere in the row with the arrows, or to
- * remove it; the Add app tile puts any installed app on the screen.
+ * first. The Reorganize tile lets you pick up any other app and carry it anywhere along the row; hold OK
+ * (or press Menu) on an app to remove it; the Add app tile puts any installed app on the screen.
  */
 public class HomeActivity extends Activity {
     static final String PREFS = "home";
@@ -108,6 +109,10 @@ public class HomeActivity extends Activity {
     /** The app row, which scrolls sideways. */
     private HorizontalScrollView appScroll;
     private LinearLayout appRow;
+    private LinearLayout bottomRow;
+    /** Reorganize mode: OK picks up an app instead of opening it. */
+    private boolean organizing;
+    private TextView organizeHint;
     /** The app tile being moved with the arrows, or null. */
     private View moving;
     private ImageView network;
@@ -221,7 +226,7 @@ public class HomeActivity extends Activity {
         cameAsHome = isHomeIntent(intent);
         // Home pressed while already here: back to the top, on the first tile.
         if (resumed && cameAsHome) {
-            endMove();
+            endOrganize();
             scroll.smoothScrollTo(0, 0);
             if (appScroll != null) appScroll.smoothScrollTo(0, 0);
             View first = page.findViewWithTag(firstAppKey());
@@ -262,7 +267,7 @@ public class HomeActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
-        endMove();
+        endOrganize();
         FireTvHomeService.menuHidden();
         root.removeCallbacks(saveCover);
         try {
@@ -321,33 +326,42 @@ public class HomeActivity extends Activity {
         focusKey = null;
 
         moving = null;
+        organizing = false;
         List<Tile> apps = appTiles();
         List<Tile> bottom = bottomTiles();
 
         page.removeAllViews();
         page.addView(header(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW1_TOP)));
-        // The apps: one row, as long as it needs to be, scrolling sideways. It spans the whole screen, so a
-        // focused tile at either end can grow without being cut off; the margin is the row's own padding.
-        appScroll = new HorizontalScrollView(this);
-        appScroll.setHorizontalScrollBarEnabled(false);
-        appScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        appScroll.setClipChildren(false);
-        appScroll.setClipToPadding(false);
-        // Apps past the edge fade out; scrolling also keeps this much room beside the focused tile.
-        appScroll.setHorizontalFadingEdgeEnabled(true);
-        appScroll.setFadingEdgeLength(px(MARGIN));
+        // The apps: one row, as long as it needs to be, scrolling sideways. The inputs and buttons below
+        // scroll the same way when there are more than fit.
         appRow = row(apps);
-        appRow.setPadding(px(MARGIN), 0, px(MARGIN - GAP), 0);
-        appScroll.addView(appRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(ROW_STEP)));
+        appScroll = scrolling(appRow);
         page.addView(appScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_STEP)));
-        LinearLayout bottomRow = row(bottom);
-        bottomRow.setPadding(px(MARGIN), 0, 0, 0);
-        page.addView(bottomRow);
+        bottomRow = row(bottom);
+        page.addView(scrolling(bottomRow), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_STEP)));
 
         View target = keep == null ? null : page.findViewWithTag(keep);
         if (target == null && !apps.isEmpty()) target = page.findViewWithTag(apps.get(0).key);
         if (target == null && !bottom.isEmpty()) target = page.findViewWithTag(bottom.get(0).key);
         if (target != null) target.requestFocus();
+    }
+
+    /**
+     * A row that scrolls sideways. It spans the whole screen, so a focused tile at either end can grow without
+     * being cut off; the margin is the row's own padding. Tiles past the edge fade out, and scrolling keeps
+     * that much room beside the focused one.
+     */
+    private HorizontalScrollView scrolling(LinearLayout row) {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        hs.setClipChildren(false);
+        hs.setClipToPadding(false);
+        hs.setHorizontalFadingEdgeEnabled(true);
+        hs.setFadingEdgeLength(px(MARGIN));
+        row.setPadding(px(MARGIN), 0, px(MARGIN - GAP), 0);
+        hs.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(ROW_STEP)));
+        return hs;
     }
 
     /** Clock, date and the network icon. */
@@ -384,6 +398,17 @@ public class HomeActivity extends Activity {
         tlp.topMargin = px(126);
         tlp.leftMargin = -px(8);
         h.addView(time, tlp);
+
+        organizeHint = new TextView(this);
+        organizeHint.setText(R.string.home_reorganize_hint);
+        organizeHint.setTypeface(regular);
+        organizeHint.setTextColor(0xE0FFFFFF);
+        organizeHint.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
+        organizeHint.setVisibility(View.GONE);
+        FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
+        hlp.bottomMargin = px(40);
+        h.addView(organizeHint, hlp);
 
         network = new ImageView(this);
         network.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -618,6 +643,8 @@ public class HomeActivity extends Activity {
         }
         out.add(new Tile("settings", getString(R.string.home_settings_tile), null, icon(R.drawable.ic_settings),
                 this::homeSettings, false));
+        out.add(new Tile("reorganize", getString(R.string.home_reorganize), null, icon(R.drawable.ic_reorganize),
+                this::startOrganize, false));
         out.add(new Tile("add", getString(R.string.home_add_app), null, icon(R.drawable.ic_add),
                 this::addApp, false));
         return out;
@@ -678,15 +705,10 @@ public class HomeActivity extends Activity {
         prefs.edit().putString(KEY_APPS, TextUtils.join(",", keys)).apply();
     }
 
-    /** Hold OK on an app (not WiiOS): move it, take it off, or the app's info. */
+    /** Hold OK on an app (not WiiOS): take it off, or the app's info. Moving is the Reorganize tile's. */
     private void tileOptions(Tile t) {
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
-        // Somewhere to go: another app besides WiiOS, which stays first.
-        if (appRow != null && appRow.getChildCount() > 2) {
-            labels.add(getString(R.string.home_move));
-            actions.add(() -> startMove(t.key));
-        }
         labels.add(getString(R.string.home_remove));
         actions.add(() -> {
             List<String> k = currentKeys();
@@ -703,35 +725,75 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * Move: the tile lifts above the row with a white outline, the other apps dim, and it follows ◀ ▶ along
-     * the row until OK or Back.
+     * The Reorganize tile: the app row only, WiiOS and the row below dimmed and out of reach. OK picks up the
+     * app in focus (see startMove), Back leaves.
      */
-    private void startMove(String key) {
-        View tile = appRow == null ? null : appRow.findViewWithTag(key);
-        if (tile == null) return;
+    private void startOrganize() {
+        if (appRow == null || appRow.getChildCount() < (WIIOS.equals(keyAt(0)) ? 3 : 2)) {
+            Toast.makeText(this, R.string.home_reorganize_none, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        organizing = true;
+        organizeHint.setVisibility(View.VISIBLE);
+        bottomRow.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        bottomRow.animate().alpha(0.35f).setDuration(180).start();
+        if (WIIOS.equals(keyAt(0))) tileAt(0).setFocusable(false);
+        View first = tileAt(WIIOS.equals(keyAt(0)) ? 1 : 0);
+        if (first != null) first.requestFocus();
+        organizeLook(null);
+    }
+
+    private void endOrganize() {
+        endMove();
+        if (!organizing) return;
+        organizing = false;
+        if (organizeHint != null) organizeHint.setVisibility(View.GONE);
+        if (bottomRow != null) {
+            bottomRow.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            bottomRow.animate().alpha(1f).setDuration(180).start();
+        }
+        if (appRow != null && appRow.getChildCount() > 0) tileAt(0).setFocusable(true);
+        organizeLook(null);
+    }
+
+    /**
+     * How the app row looks: all there normally; WiiOS dimmed while reorganizing; and while an app is carried,
+     * that one lifted and the rest dimmed.
+     */
+    private void organizeLook(View lifted) {
+        if (appRow == null) return;
+        for (int i = 0; i < appRow.getChildCount(); i++) {
+            View cell = appRow.getChildAt(i);
+            boolean fixed = WIIOS.equals(keyAt(i));
+            float alpha = lifted != null ? (cell == lifted ? 1f : 0.35f) : (organizing && fixed ? 0.35f : 1f);
+            cell.animate().alpha(alpha).translationY(cell == lifted ? -px(22) : 0).setDuration(180).start();
+        }
+    }
+
+    /** Picks up the app: it lifts above the row with a white outline and follows ◀ ▶ until OK or Back. */
+    private void startMove(View tile) {
+        // Only an app in the app row, and never WiiOS.
+        if (tile == null || WIIOS.equals(tile.getTag()) || !(tile.getParent() instanceof View)
+                || ((View) tile.getParent()).getParent() != appRow) return;
         GradientDrawable outline = new GradientDrawable();
         outline.setCornerRadius(px(RADIUS));
         outline.setStroke(Math.max(2, px(4)), 0xFFFFFFFF);
         tile.setForeground(outline);
-        tile.requestFocus();
         moving = tile;
-        View lifted = (View) tile.getParent();
-        for (int i = 0; i < appRow.getChildCount(); i++) {
-            View cell = appRow.getChildAt(i);
-            cell.animate().alpha(cell == lifted ? 1f : 0.35f)
-                    .translationY(cell == lifted ? -px(22) : 0).setDuration(180).start();
-        }
-        Toast.makeText(this, R.string.home_move_hint, Toast.LENGTH_SHORT).show();
+        organizeLook((View) tile.getParent());
     }
 
+    /** Puts the app down where it is (still reorganizing). */
     private void endMove() {
         if (moving == null) return;
         moving.setForeground(null);
         moving = null;
-        if (appRow == null) return;
-        for (int i = 0; i < appRow.getChildCount(); i++) {
-            appRow.getChildAt(i).animate().alpha(1f).translationY(0).setDuration(180).start();
-        }
+        organizeLook(null);
+    }
+
+    private View tileAt(int index) {
+        View cell = appRow.getChildAt(index);
+        return cell instanceof ViewGroup ? ((ViewGroup) cell).getChildAt(0) : null;
     }
 
     /** One place left or right; never in front of WiiOS. Saved at once. */
@@ -751,15 +813,36 @@ public class HomeActivity extends Activity {
 
     /** The key of the app row's tile at this place. */
     private String keyAt(int index) {
-        View cell = appRow.getChildAt(index);
-        View tile = cell instanceof ViewGroup ? ((ViewGroup) cell).getChildAt(0) : null;
+        View tile = tileAt(index);
         return tile != null && tile.getTag() instanceof String ? (String) tile.getTag() : "";
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (moving == null) return super.dispatchKeyEvent(event);
+        if (!organizing) return super.dispatchKeyEvent(event);
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (moving == null) {
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_DPAD_UP:
+                case KeyEvent.KEYCODE_DPAD_DOWN:
+                case KeyEvent.KEYCODE_MENU:
+                    return true;
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                case KeyEvent.KEYCODE_BUTTON_A:
+                    // On release, and never opening the app: here OK picks it up.
+                    if (!down) startMove(getCurrentFocus());
+                    return true;
+                case KeyEvent.KEYCODE_BACK:
+                case KeyEvent.KEYCODE_BUTTON_B:
+                case KeyEvent.KEYCODE_ESCAPE:
+                    if (!down) endOrganize();
+                    return true;
+                default:
+                    return super.dispatchKeyEvent(event);
+            }
+        }
         switch (event.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_LEFT:
                 if (down) shift(-1);
@@ -769,6 +852,7 @@ public class HomeActivity extends Activity {
                 return true;
             case KeyEvent.KEYCODE_DPAD_UP:
             case KeyEvent.KEYCODE_DPAD_DOWN:
+            case KeyEvent.KEYCODE_MENU:
                 return true;
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
@@ -777,7 +861,7 @@ public class HomeActivity extends Activity {
             case KeyEvent.KEYCODE_BUTTON_B:
             case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_ESCAPE:
-                // Done on release, so the press that ends the move doesn't also open the app.
+                // Puts it down on release, so the same press can't also open the app.
                 if (!down) endMove();
                 return true;
             default:
@@ -796,19 +880,74 @@ public class HomeActivity extends Activity {
             return;
         }
         Collections.sort(missing, (a, b) -> a.label.compareToIgnoreCase(b.label));
-        List<String> labels = new ArrayList<>();
-        List<Runnable> actions = new ArrayList<>();
-        for (Tile t : missing) {
-            labels.add(t.label);
-            actions.add(() -> {
-                List<String> k = currentKeys();
-                k.add(t.key);
-                saveKeys(k);
-                focusKey = t.key;
-                build();
-            });
-        }
-        choose(getString(R.string.home_add_app), labels, actions);
+        PackageManager pm = getPackageManager();
+        Drawable[] logos = new Drawable[missing.size()];
+        BaseAdapter list = new BaseAdapter() {
+            @Override
+            public int getCount() {
+                return missing.size();
+            }
+
+            @Override
+            public Object getItem(int position) {
+                return missing.get(position);
+            }
+
+            @Override
+            public long getItemId(int position) {
+                return position;
+            }
+
+            @Override
+            public View getView(int position, View convert, ViewGroup parent) {
+                LinearLayout line = convert instanceof LinearLayout ? (LinearLayout) convert : appLine();
+                Tile t = missing.get(position);
+                // The app's own icon, loaded as its line first shows.
+                if (logos[position] == null) {
+                    try {
+                        logos[position] = pm.getApplicationIcon(t.key);
+                    } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+                        logos[position] = t.icon != null ? t.icon : t.banner;
+                    }
+                }
+                ((ImageView) line.getChildAt(0)).setImageDrawable(logos[position]);
+                ((TextView) line.getChildAt(1)).setText(t.label);
+                return line;
+            }
+        };
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(R.string.home_add_app)
+                .setAdapter(list, (d, which) -> {
+                    Tile t = missing.get(which);
+                    List<String> k = currentKeys();
+                    k.add(t.key);
+                    saveKeys(k);
+                    focusKey = t.key;
+                    build();
+                })
+                .show();
+    }
+
+    /** One line of the Add app list: the app's logo, then its name. */
+    private LinearLayout appLine() {
+        LinearLayout line = new LinearLayout(this);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setMinimumHeight(px(88));
+        line.setPadding(px(32), px(12), px(32), px(12));
+        ImageView logo = new ImageView(this);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        line.addView(logo, new LinearLayout.LayoutParams(px(60), px(60)));
+        TextView name = new TextView(this);
+        name.setTypeface(regular);
+        name.setTextColor(0xF0FFFFFF);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(28));
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = px(28);
+        line.addView(name, nlp);
+        return line;
     }
 
     /** The Settings tile: the TV's settings, the wallpaper and the interface picker. */
