@@ -593,7 +593,7 @@ public class HomeActivity extends Activity {
                 out.add(new Tile("input:" + id, label, null, icon(R.drawable.ic_input), () -> openInput(id), false));
             }
         }
-        out.add(new Tile("settings", getString(R.string.home_settings), null, icon(R.drawable.ic_settings),
+        out.add(new Tile("settings", getString(R.string.home_settings_tile), null, icon(R.drawable.ic_settings),
                 this::homeSettings, false));
         out.add(new Tile("add", getString(R.string.home_add_app), null, icon(R.drawable.ic_add),
                 this::addApp, false));
@@ -742,7 +742,7 @@ public class HomeActivity extends Activity {
         });
         labels.add(getString(R.string.sys_tile));
         actions.add(() -> open(new Intent(this, SystemPickerActivity.class)));
-        choose(getString(R.string.home_settings), labels, actions);
+        choose(getString(R.string.home_settings_tile), labels, actions);
     }
 
     private void choose(String title, List<String> labels, List<Runnable> actions) {

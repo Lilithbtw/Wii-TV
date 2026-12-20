@@ -395,7 +395,7 @@
     <string name="mii_kb_delete">Delete</string>
     <!-- The Home screen (HomeActivity), in the style of Ansub/tv-detox; WiiOS is one of its tiles. -->
     <string name="home_name">Home</string>
-    <string name="home_settings">Settings</string>
+    <string name="home_settings_tile">Settings</string>
     <string name="home_add_app">Add app</string>
     <string name="home_all_added">Every app is already on Home</string>
     <string name="home_move_left">Move left</string>
