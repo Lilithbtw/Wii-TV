@@ -32,14 +32,14 @@ Todo lo que se ve está dibujado por código. El APK pesa menos de 800 KB, así 
 
 ### Miis e iiMii Maker
 
-Si [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, está instalado en la TV (paquete `com.Nivium.iiMiiMaker`), el mosaico **Canal Mii** lo abre. El mosaico conserva su nombre, muestra el ícono de iiMii Maker y da el crédito "iiMii Maker de Nivium", e iiMii Maker no aparece como un segundo canal. iiMii Maker es una app de Nivium, no forma parte de este repositorio: bajá la versión para Android desde su página de itch.io (pagás lo que quieras; si podés, apoyá al desarrollador) e instalala vos, por ejemplo así:
+**Nuevo Mii** y **Editar** en el Canal Mii abren [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, si está instalado en la TV (paquete `com.Nivium.iiMiiMaker`). iiMii Maker es una app aparte, no forma parte de este repositorio. Bajá la versión para Android desde su página de itch.io e instalala vos, por ejemplo así:
 
 ```sh
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/tv.py 'pm install -r /data/local/tmp/iimii.apk; rm -f /data/local/tmp/iimii.apk'
 ```
 
-iiMii Maker guarda sus personajes como archivos `.iimii` en su propia carpeta. Si no está instalado, el mosaico abre el Canal Mii propio: una plaza con su propio editor de Miis. Un perfil de WiiOS que pide un Mii nuevo siempre usa el editor propio, porque el perfil necesita que le devuelvan ese Mii.
+iiMii Maker guarda sus personajes como archivos `.iimii` en su propia carpeta, así que no pasean por la plaza de WiiOS. Si no está instalado, WiiOS abre su propio editor de Miis. Un perfil de WiiOS que pide un Mii nuevo siempre usa el editor propio, porque el perfil necesita que le devuelvan ese Mii.
 
 Un `miipack.zip` opcional, que armás vos con [`tools/miipack`](tools/miipack/README.md), pone las caras, peinados, interfaz y sonidos del canal original. Ni este repositorio ni sus versiones traen archivos de Nintendo.
 
@@ -127,6 +127,6 @@ Es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "W
 - [cleanyourtv](https://github.com/Gathin23/cleanyourtv) de Gathin (MIT): las herramientas ADB, los scripts para desactivar y restaurar apps y la base del launcher.
 - El aspecto de Inicio sigue a [Ansub/tv-detox](https://github.com/Ansub/tv-detox).
 - La redirección de Home en Fire TV sigue a [firetv-glass-launcher](https://github.com/ivantrj/firetv-glass-launcher) de ivantrj (MIT).
-- [iiMii Maker](https://nivium.itch.io/iimii-maker) de Nivium: el editor de Miis que abre el Canal Mii cuando está instalado (no viene incluido). Todo el crédito de iiMii Maker es de Nivium.
+- [iiMii Maker](https://nivium.itch.io/iimii-maker) de Nivium: el editor de Miis que abre WiiOS cuando está instalado (no viene incluido).
 - Tipografía Outfit, con licencia SIL Open Font License 1.1 (`launcher/FONT-LICENSE-OFL.txt`).
 - Licencia MIT: ver [LICENSE](LICENSE).

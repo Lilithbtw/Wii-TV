@@ -32,14 +32,14 @@ Everything on screen is drawn in code. The APK stays under 800 KB, so it fits TV
 
 ### Miis and iiMii Maker
 
-When [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium is installed on the TV (package `com.Nivium.iiMiiMaker`), the **Mii Channel** tile opens it. The tile keeps its name, shows iiMii Maker's icon and credits "iiMii Maker by Nivium", and iiMii Maker doesn't get a second channel of its own. iiMii Maker is Nivium's app, not part of this repository: get the Android version from its itch.io page (pay what you want; consider supporting the developer) and install it yourself, for example:
+**New Mii** and **Edit** in the Mii Channel open [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium when it's installed on the TV (package `com.Nivium.iiMiiMaker`). iiMii Maker is a separate app, not part of this repository. Get the Android version from its itch.io page and install it yourself, for example:
 
 ```sh
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/tv.py 'pm install -r /data/local/tmp/iimii.apk; rm -f /data/local/tmp/iimii.apk'
 ```
 
-iiMii Maker keeps its own characters as `.iimii` files in its own folder. When it isn't installed, the tile opens the built-in Mii Channel instead: a plaza with its own Mii editor. A WiiOS profile that asks for a new Mii always uses the built-in editor, because the profile needs that Mii back.
+iiMii Maker keeps its own characters as `.iimii` files in its own folder, so they don't walk around the WiiOS plaza. When it isn't installed, WiiOS opens its built-in Mii editor instead. A WiiOS profile that asks for a new Mii always uses the built-in editor, because the profile needs that Mii back.
 
 An optional `miipack.zip`, which you build yourself with [`tools/miipack`](tools/miipack/README.md), swaps in the original channel's faces, hair, interface and sounds. No Nintendo file is in this repository or its releases.
 
@@ -125,6 +125,6 @@ This is a fan project. It is not affiliated with or endorsed by Nintendo. "Wii" 
 - [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT): the ADB tools, the disable and restore scripts, and the base of the launcher.
 - Home's look follows [Ansub/tv-detox](https://github.com/Ansub/tv-detox).
 - The Fire TV Home redirect follows [firetv-glass-launcher](https://github.com/ivantrj/firetv-glass-launcher) by ivantrj (MIT).
-- [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium: the Mii maker the Mii Channel opens when it's installed (not bundled). All credit for iiMii Maker goes to Nivium.
+- [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium: the Mii maker WiiOS opens when it's installed (not bundled).
 - Outfit typeface, SIL Open Font License 1.1 (`launcher/FONT-LICENSE-OFL.txt`).
 - MIT licence: see [LICENSE](LICENSE).

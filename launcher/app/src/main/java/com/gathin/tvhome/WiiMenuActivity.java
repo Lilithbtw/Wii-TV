@@ -465,11 +465,7 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         return getPackageName() + ".mii";
     }
 
-    /**
-     * The Mii Channel. With iiMii Maker by Nivium installed (https://nivium.itch.io/iimii-maker) the tile opens it
-     * and shows its icon and a credit; without it, the built-in Mii Channel (MauroProto/wii-tv), whose tile shows
-     * the plaza's residents.
-     */
+    /** The built-in Mii Channel (MauroProto/wii-tv); its tile shows the plaza's residents walking about. */
     private WiiMenuView.Channel miiChannel() {
         if (miiFace == null) {
             Typeface regular;
@@ -484,18 +480,8 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         MiiPack.get(this);
         List<Mii> miis = miiStore.loadOrSeed(new java.util.Random(), MiiChannelView.SEED_COUNT);
         miiVersion = miiStore.version();
-        Intent iiMii = ShopCatalog.launchIntent(this, MiiChannelView.IIMII_MAKER);
-        String credit = iiMii == null ? null : getString(R.string.mii_iimii_credit);
-        Drawable icon = null;
-        if (iiMii != null) {
-            try {
-                icon = getPackageManager().getApplicationIcon(MiiChannelView.IIMII_MAKER);
-            } catch (PackageManager.NameNotFoundException | RuntimeException e) {
-                icon = null;
-            }
-        }
-        return new WiiMenuView.Channel(miiKey(), name, new MiiBanner(miis, name, credit, icon, miiFace), null,
-                iiMii != null ? iiMii : new Intent(this, MiiChannelActivity.class));
+        return new WiiMenuView.Channel(miiKey(), name, new MiiBanner(miis, name, miiFace), null,
+                new Intent(this, MiiChannelActivity.class));
     }
 
     /** SmartTube WiiOS, from BuddyCrafted/SmartTube: shown instead of the official one when both are installed. */
@@ -522,7 +508,6 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(getPackageName()) || hidden.contains(pkg) || allChannels.containsKey(pkg)) continue;
             if (ownTube && SMARTTUBE.contains(pkg) && !pkg.equals(SMARTTUBE_WIIOS)) continue;   // one YouTube channel
-            if (pkg.equals(MiiChannelView.IIMII_MAKER)) continue;   // the Mii Channel opens it
             CharSequence label = ri.loadLabel(pm);
             Drawable banner = ri.activityInfo.loadBanner(pm);
             if (banner == null) banner = ri.activityInfo.applicationInfo.loadBanner(pm);

@@ -26,10 +26,6 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
 
     private final List<Mii> miis;
     private final String label;
-    /** "iiMii Maker by Nivium" when the channel opens iiMii Maker; null for the built-in channel. */
-    private final String credit;
-    /** iiMii Maker's own app icon, drawn in place of the residents when the channel opens it; else null. */
-    private final Drawable appIcon;
     private final Typeface face;
     private final MiiArt art = new MiiArt();
     private final MiiArt.Pose pose = new MiiArt.Pose();
@@ -37,11 +33,9 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
     private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final RectF dst = new RectF();
 
-    MiiBanner(List<Mii> miis, String label, String credit, Drawable appIcon, Typeface face) {
+    MiiBanner(List<Mii> miis, String label, Typeface face) {
         this.miis = miis;
         this.label = label;
-        this.credit = credit;
-        this.appIcon = appIcon;
         this.face = face;
     }
 
@@ -52,12 +46,12 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
 
     @Override
     public boolean animating() {
-        return appIcon == null && crowdPack() != null;
+        return crowdPack() != null;
     }
 
     @Override
     public void draw(Canvas c) {
-        MiiPack p = appIcon == null ? crowdPack() : null;
+        MiiPack p = crowdPack();
         if (p != null) {
             drawCrowd(c, p);
             return;
@@ -70,12 +64,7 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
         c.drawRect(0, 0, w, h, paint);
         paint.setShader(null);
 
-        if (appIcon != null) {
-            int s = Math.round(h * 0.52f), x = Math.round((w - s) / 2f), y = Math.round(h * 0.10f);
-            appIcon.setBounds(x, y, x + s, y + s);
-            appIcon.draw(c);
-        }
-        int n = appIcon != null ? 0 : Math.min(MAX_SHOWN, miis.size());
+        int n = Math.min(MAX_SHOWN, miis.size());
         float ground = h * 0.70f, u = h * 0.15f;
         float pitch = Math.min(w * 0.17f, w * 0.9f / Math.max(1, n));
         float x0 = w / 2f - pitch * (n - 1) / 2f;
@@ -103,20 +92,8 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(h * 0.15f);
         paint.setColor(0xFF8C8C8C);
-        c.drawText(label, w / 2f, credit == null ? h * 0.91f : h * 0.86f, paint);
-        drawCredit(c, w, h);
+        c.drawText(label, w / 2f, h * 0.91f, paint);
         c.restoreToCount(save);
-    }
-
-    /** The maker's credit along the bottom edge, small and grey. */
-    private void drawCredit(Canvas c, float w, float h) {
-        if (credit == null) return;
-        paint.setShader(null);
-        paint.setTypeface(face);
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(h * 0.075f);
-        paint.setColor(0xFF9A9A9A);
-        c.drawText(credit, w / 2f, h * 0.97f, paint);
     }
 
     private void drawCrowd(Canvas c, MiiPack p) {
@@ -154,7 +131,6 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
             bmp.setAlpha(Math.round(255 * logo));
             c.drawBitmap(l, null, dst, bmp);
         }
-        drawCredit(c, w, h);
         c.restoreToCount(save);
     }
 

@@ -1,8 +1,6 @@
 package com.gathin.tvhome;
 
-import android.content.ActivityNotFoundException;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -232,34 +230,13 @@ final class MiiChannelView extends View {
                 }));
     }
 
-    /**
-     * iiMii Maker by Nivium (https://nivium.itch.io/iimii-maker), a separate app installed from itch.io.
-     * When it's on the TV, New Mii and Edit open it instead of the built-in maker below.
-     */
-    static final String IIMII_MAKER = "com.Nivium.iiMiiMaker";
-
-    /** Opens iiMii Maker; false when it isn't installed (or won't start), so the built-in maker is used. */
-    private boolean openIiMiiMaker() {
-        Intent i = ShopCatalog.launchIntent(getContext(), IIMII_MAKER);
-        if (i == null) return false;
-        try {
-            getContext().startActivity(i);
-            return true;
-        } catch (ActivityNotFoundException | SecurityException e) {
-            return false;
-        }
-    }
-
     void editMii(Mii m) {
-        if (openIiMiiMaker()) return;
         original = m;
         openEditor(m.copy(), false);
     }
 
     /** New Mii: boy or girl, then from scratch or from a look-alike. */
     void newMii() {
-        // A WiiOS profile needs the Mii handed back (makeOne), which iiMii Maker can't do.
-        if (onMade == null && openIiMiiMaker()) return;
         push(ui.new Dialog(str(R.string.mii_new_title), str(R.string.mii_new_gender),
                 new String[] {str(R.string.mii_boy), str(R.string.mii_girl)},
                 new int[] {MiiUi.ICON_BOY, MiiUi.ICON_GIRL}, 2, i -> {

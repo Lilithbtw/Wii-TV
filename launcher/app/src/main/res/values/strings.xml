@@ -343,8 +343,6 @@
     <string name="wii_no_media">Install Kodi, VLC or a file manager to use the SD button</string>
     <!-- Mii Channel (from MauroProto/wii-tv). -->
     <string name="mii_channel_name">Mii Channel</string>
-    <!-- On the Mii Channel tile when it opens iiMii Maker (https://nivium.itch.io/iimii-maker). -->
-    <string name="mii_iimii_credit">iiMii Maker by Nivium</string>
     <string name="mii_ok" translatable="false">OK</string>
     <string name="mii_edit_pick">Choose the Mii you want to edit.</string>
     <string name="mii_full">The plaza is full. Delete a Mii to make room for a new one.</string>
