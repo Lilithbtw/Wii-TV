@@ -26,6 +26,8 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
 
     private final List<Mii> miis;
     private final String label;
+    /** "iiMii Maker by Nivium" when the channel opens iiMii Maker; null for the built-in channel. */
+    private final String credit;
     private final Typeface face;
     private final MiiArt art = new MiiArt();
     private final MiiArt.Pose pose = new MiiArt.Pose();
@@ -33,9 +35,10 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
     private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final RectF dst = new RectF();
 
-    MiiBanner(List<Mii> miis, String label, Typeface face) {
+    MiiBanner(List<Mii> miis, String label, String credit, Typeface face) {
         this.miis = miis;
         this.label = label;
+        this.credit = credit;
         this.face = face;
     }
 
@@ -92,8 +95,20 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(h * 0.15f);
         paint.setColor(0xFF8C8C8C);
-        c.drawText(label, w / 2f, h * 0.91f, paint);
+        c.drawText(label, w / 2f, credit == null ? h * 0.91f : h * 0.86f, paint);
+        drawCredit(c, w, h);
         c.restoreToCount(save);
+    }
+
+    /** The maker's credit along the bottom edge, small and grey. */
+    private void drawCredit(Canvas c, float w, float h) {
+        if (credit == null) return;
+        paint.setShader(null);
+        paint.setTypeface(face);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextSize(h * 0.075f);
+        paint.setColor(0xFF9A9A9A);
+        c.drawText(credit, w / 2f, h * 0.97f, paint);
     }
 
     private void drawCrowd(Canvas c, MiiPack p) {
@@ -131,6 +146,7 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
             bmp.setAlpha(Math.round(255 * logo));
             c.drawBitmap(l, null, dst, bmp);
         }
+        drawCredit(c, w, h);
         c.restoreToCount(save);
     }
 

@@ -61,6 +61,7 @@
     <string name="wii_intro_body">Ponte a una distancia cómoda de la pantalla y descansa la vista de vez en cuando. Tus aplicaciones, las entradas HDMI y la TV en directo están donde siempre.</string>
     <string name="wii_intro_continue">Pulsa OK para continuar.</string>
     <string name="mii_channel_name">Canal Mii</string>
+    <string name="mii_iimii_credit">iiMii Maker de Nivium</string>
     <string name="mii_edit_pick">Elige el Mii que quieres editar.</string>
     <string name="mii_full">La plaza está llena. Borra un Mii para hacer lugar.</string>
     <string name="mii_trash_hint">Primero elige un Mii, o llévalo hasta el botón de borrar.</string>
