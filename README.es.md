@@ -1,204 +1,132 @@
-# wii-tv
+# Wii-TV
 
-Una pantalla de inicio tranquila para tu Android TV, con el menú de canales de la Wii (WiiOS) como una app que abrís cuando quieras.
-
-## Pantalla de inicio y WiiOS
-
-La pantalla de inicio (`HomeActivity`) es simple y sin publicidad, al estilo de [Ansub/tv-detox](https://github.com/Ansub/tv-detox): un reloj grande con la fecha, el ícono de la red, una fila de apps en mosaicos 16:9 que se desplaza de costado, y abajo las entradas HDMI, **Settings** y **Reorganize**, sobre un degradado oscuro.
-
-- **WiiOS es una app, no la pantalla de inicio.** Es el primer mosaico (y tiene su propio mosaico en la fila de apps de la TV). Al abrirla aparece la pantalla de aviso y el menú de canales; Atrás en el menú vuelve al inicio.
-- **Tus mosaicos.** WiiOS siempre es la primera. **Reorganize** suma a la fila, después de una línea divisoria, todas las demás apps instaladas. Levantás cualquiera con OK, la llevás con ◀ ▶ a donde quieras (antes de la línea está en el inicio, después no) y la dejás con OK; Atrás para terminar. Mantené OK (o apretá Menú) sobre una app para sacarla o ver su info.
-- El script de instalación deja **Home** como pantalla de inicio. Lo que sigue sobre el menú de canales pasa dentro de WiiOS.
+Una pantalla de inicio tranquila y sin publicidad para Android TV y Google TV, con un menú de canales al estilo de la Wii (**WiiOS**) como una app que abrís cuando quieras.
 
 ![WiiOS en una Philips 65PUD7906](docs/wii-menu.jpg)
 
-wii-tv cambia la pantalla de inicio de un Android TV por un menú al estilo del Menú Wii: doce canales por página, el reloj de segmentos, la fecha, los botones redondos, la manito que sigue a lo que elegís y sonidos al moverte. Cada canal es una de tus apps, con su propio banner. Al prender la TV aparece una pantalla de aviso blanca, como en la consola, y con OK pasás al menú.
+English: [README.md](README.md)
 
-English: [README.md](README.md) · Fire TV / onn. / Google TV: [docs/streaming-stick-setup.md](docs/streaming-stick-setup.md) (en inglés)
+## Inicio
 
-## Aviso
+Inicio (`HomeActivity`) es la pantalla de inicio de la TV, al estilo de [Ansub/tv-detox](https://github.com/Ansub/tv-detox). Tiene un reloj grande con la fecha, el ícono de la red y una fila de apps en mosaicos 16:9 que se desplaza de costado. Abajo están las entradas HDMI, **Settings** y **Reorganize**, todo sobre un degradado oscuro. No sugiere ni publicita nada.
 
-wii-tv es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "Wii" es una marca de Nintendo.
+- **WiiOS es una app.** Siempre es el primer mosaico, y también tiene el suyo en la fila de apps de la TV. Al abrirla aparece la pantalla de aviso y el menú de canales. Atrás en el menú vuelve al inicio.
+- **Tus mosaicos.** Mientras no cambies nada, después de WiiOS van hasta cinco apps de TV instaladas. **Reorganize** suma a la fila, después de una línea divisoria, todas las demás apps instaladas. Levantás una app con OK, la llevás con ◀ ▶ (antes de la línea está en el inicio, después no), la dejás con OK y apretás Atrás para terminar. Mantené OK (o apretá Menú) sobre una app para **Remove from Home** y **App info**.
+- **Mosaico Settings.** Los ajustes de la TV, el fondo (Dusk, Night, Forest, Graphite) y **Choose an interface**.
 
-El repositorio no trae nada de Nintendo: ni logos, ni tipografías, ni imágenes, ni sonidos. Todo lo que se ve está dibujado por código (`WiiMenuView`, `WiiBase`, `WiiPalette`) y los sonidos se sintetizan con `tools/sounds/make_sounds.py`.
+## WiiOS
 
-## Qué trae
+Un menú de canales al estilo del Menú Wii, con doce canales por página. Tiene el reloj de segmentos y la fecha, los botones redondos, una manito que sigue a lo que elegís y sonidos al moverte. Cada canal es una de tus apps, con su propio banner.
 
-- **Canales**: 4 columnas por 3 filas por página. La primera columna de la página siguiente asoma a la derecha y las flechas cambian de página. Tus apps llenan los canales y los que sobran quedan vacíos.
-- **Reloj y fecha**: reloj de segmentos de 12 horas con AM/PM, y la fecha corta en el idioma de la TV.
-- **Botones de abajo**:
-  - **WiiOS** (izquierda) abre los Ajustes de Android TV.
-  - **SD** abre el reproductor multimedia de la TV (pendrive o disco USB).
-  - **Sobre** (derecha) abre la lista de entradas HDMI y la TV en vivo.
-- **Manito** que sigue al canal o botón elegido.
-- **Sonidos** al moverte, al abrir algo, al cambiar de página, al abrir las entradas y al continuar desde el aviso. Usan el volumen de la TV.
-- **Pantalla de aviso** al prender la TV. La cierran OK o las flechas, o se va sola a los 12 segundos. No vuelve a aparecer cuando salís de una app.
-- **Siempre arranca en el menú**: al prender la TV vuelve al menú aunque hayas dejado otra app abierta.
-- Protector de pantalla con reloj (opcional).
+- **Canales.** 4 × 3 por página; las flechas cambian de página. Mantené OK (o ☰) sobre un canal para **Move**, **Hide channel** y **App info**. El orden y los canales ocultos se guardan en el dispositivo.
+- **Botones de abajo.** **WiiOS** abre los ajustes de WiiOS. **SD** abre la primera app multimedia o de archivos instalada (Kodi, VLC, X-plore, Files…). El **sobre** lista las entradas HDMI y la TV en vivo. En un stick, que no tiene entradas, lista los últimos canales que abriste.
+- **Ajustes de WiiOS.** Botones grandes al estilo de la Wii que abren las páginas del propio dispositivo: imagen, sonido, red y Wi-Fi, controles y Bluetooth, cuentas, subtítulos, protector de pantalla, idioma (más de 20; inglés por defecto), entradas HDMI, fecha y hora, accesibilidad, apps, almacenamiento, información y System Update.
+- **Canal Mii.** Los Miis pasean por una plaza, con los botones de costado (editar, nuevo, borrar, ayuda, desfile, control, correo) y un silbato que los forma por nombre, favorito, color o género. El mosaico del canal muestra a la gente caminando. Ver [Miis e iiMii Maker](#miis-e-iimii-maker).
+- **Shop** y **Games.** Tiendas al estilo del Canal Tienda Wii. Las apps de Play abren su página en la tienda. Las apps de código abierto se descargan e instalan desde el canal. **My Games** abre los juegos que ya están en el dispositivo, y los juegos web se juegan en pantalla completa. Los catálogos son archivos JSON de este repo (`launcher/app/src/main/res/raw/`).
+- **Canal del Tiempo.** El clima en vivo en su mosaico y un pronóstico completo (Open-Meteo; sin clave de API).
+- **Protector Now Playing.** Los colores, la tapa, el título y el avance de lo que esté sonando, más el reloj.
+- **Sonido.** Una música de menú original que se sintetiza en el dispositivo (`MenuMusic.java`) y sonidos al estilo de la Wii; los dos se pueden apagar. Con `MUSIC_DIR`, el script de instalación copia tus propios temas para que suenen en su lugar.
+- **Controles y joysticks.** El control de la TV, y joysticks Bluetooth de Xbox, PlayStation y otros (A = OK, B = Atrás, Y = opciones del canal, LB/RB cambian de página, Start abre los ajustes).
 
-Probado en una Philips 65PUD7906/77 (Android TV 11, 1920 x 1080). Debería andar en cualquier Android TV 8.0 o posterior con pantalla 16:9.
+Todo lo que se ve está dibujado por código. El APK pesa menos de 800 KB, así entra en TVs con 1 GB de RAM.
 
-![Pantalla de aviso al prender la TV](docs/wii-intro.jpg)
+### Miis e iiMii Maker
 
-## Qué necesitás
+**Nuevo Mii** y **Editar** en el Canal Mii abren [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, si está instalado en la TV (paquete `com.Nivium.iiMiiMaker`). iiMii Maker es una app aparte, no forma parte de este repositorio. Bajá la versión para Android desde su página de itch.io e instalala vos, por ejemplo así:
 
-- Una computadora con macOS o Linux en la misma red que la TV. En Windows también se puede instalar (ver el paso 5).
-- Python 3.10 o posterior.
-- JDK 17 y el Android SDK con `platforms;android-34` y `build-tools;34.0.0`. Android Studio trae los dos. En macOS también sirve `brew install openjdk@17 android-commandlinetools`.
-- La depuración activada en la TV (paso 1).
+```sh
+TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
+TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/tv.py 'pm install -r /data/local/tmp/iimii.apk; rm -f /data/local/tmp/iimii.apk'
+```
 
-## Instalación paso a paso
+iiMii Maker guarda sus personajes como archivos `.iimii` en su propia carpeta, así que no pasean por la plaza de WiiOS. Si no está instalado, WiiOS abre su propio editor de Miis. Un perfil de WiiOS que pide un Mii nuevo siempre usa el editor propio, porque el perfil necesita que le devuelvan ese Mii.
+
+Un `miipack.zip` opcional, que armás vos con [`tools/miipack`](tools/miipack/README.md), pone las caras, peinados, interfaz y sonidos del canal original. Ni este repositorio ni sus versiones traen archivos de Nintendo.
+
+## Otros dispositivos
+
+- Paso a paso en un stick (Fire TV, onn. 4K, Chromecast con Google TV): [docs/streaming-stick-setup.md](docs/streaming-stick-setup.md) (en inglés)
+- Fire TV Stick de 2020 a 2022: [docs/fire-tv-stick-2021.md](docs/fire-tv-stick-2021.md)
+- En qué dispositivos anda (y en cuáles no): [docs/devices.md](docs/devices.md)
+- TVs LG (webOS): [docs/lg-tv.md](docs/lg-tv.md)
+- Computadoras con Windows y Linux: [docs/desktop.md](docs/desktop.md)
+
+Fire TV no le cede Home a otra app, así que el servicio de accesibilidad `FireTvHomeService` toma el botón Home. El script de instalación lo configura solo.
+
+## Instalación
+
+Necesitás una computadora en la misma red que la TV, Python 3.10 o posterior y la depuración activada en la TV. Para compilar la app vos también necesitás JDK 17 y el Android SDK (`platforms;android-34`, `build-tools;34.0.0`). Si no, bajá el artefacto `WiiOS-apk` de cualquier ejecución de CI y pasalo como `APK_FILE`.
 
 Corré todos los comandos desde la carpeta del repositorio. Cambiá `192.168.1.50` por la IP de tu TV.
 
-### 1. Activar la depuración en la TV
+1. **Activá la depuración.** Ajustes → Preferencias del dispositivo → Información: tocá **Compilación** siete veces. Después, en Opciones para desarrolladores, activá **Depuración por USB** y **Depuración por red** (o **ADB por red**). Anotá la IP de la TV en Ajustes → Red e Internet.
+2. **Prepará las herramientas.**
+   ```sh
+   git clone https://github.com/Lilithbtw/Wii-TV.git
+   cd Wii-TV
+   python3 -m venv tools/venv
+   tools/venv/bin/python -m pip install --upgrade "pip>=26.2.2"   # un pip más viejo confía en una CA comprometida
+   tools/venv/bin/pip install -r tools/requirements.txt
+   TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py --probe
+   ```
+   La primera vez la TV pregunta si permitís la depuración. Marcá "Permitir siempre desde esta computadora" y aceptá. La clave que autoriza a tu computadora queda en `tools/adbkey/`, que git ignora. No la compartas.
+3. **Hacé un respaldo.** `TV_HOST=192.168.1.50 tools/backup.sh` guarda la lista de apps, la pantalla de inicio actual, los ajustes y una captura en `backups/<modelo>/<fecha>/`. Git ignora esa carpeta, porque tiene el número de serie y los nombres de red de la TV.
+4. **(Opcional) Desactivá apps del fabricante.** `TV_HOST=192.168.1.50 tools/disable.sh examples/philips-65pud7906/debloat.txt`. Las apps se desactivan, no se desinstalan. Revisá la lista antes y poné `#` adelante de lo que quieras conservar. Para otras marcas, [cleanyourtv](https://github.com/Gathin23/cleanyourtv/tree/main/examples) tiene más de cien listas probadas.
+5. **Instalá.** `TV_HOST=192.168.1.50 launcher/build-and-install.sh` compila la app, la instala, comprueba que abre, desactiva el launcher original y deja **Inicio** como pantalla de inicio. Si algo sale mal, vuelve a activar el launcher original. Con un APK ya hecho: `APK_FILE=app-release.apk TV_HOST=192.168.1.50 launcher/build-and-install.sh`. En Windows: `powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 -TvHost 192.168.1.50`.
+6. **Cerrá la depuración al terminar.** Desactivá la depuración por USB y por red en Opciones para desarrolladores, reiniciá la TV y comprobalo con `tools/venv/bin/python tools/adb-closed.py 192.168.1.50`.
 
-1. Ajustes → Preferencias del dispositivo → Información: tocá **Compilación** siete veces, hasta que diga que ya sos desarrollador.
-2. Ajustes → Preferencias del dispositivo → Opciones para desarrolladores: activá **Depuración por USB**, y también **Depuración por red** o **ADB por red** si tu TV lo muestra.
-3. Anotá la IP de la TV: Ajustes → Red e Internet → tu red.
-
-### 2. Preparar las herramientas
-
-```sh
-git clone https://github.com/MauroProto/wii-tv.git
-cd wii-tv
-python3 -m venv tools/venv
-tools/venv/bin/python -m pip install --upgrade "pip>=26.2.2"
-tools/venv/bin/pip install -r tools/requirements.txt
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py --probe
-```
-
-La primera vez la TV pregunta si permitís la depuración. Marcá "Permitir siempre desde esta computadora" y aceptá. `--probe` muestra el modelo y la versión de Android.
-
-La clave que autoriza a tu computadora queda en `tools/adbkey/`. Git la ignora; no la compartas, porque da acceso a la TV.
-
-### 3. Hacer un respaldo
-
-```sh
-TV_HOST=192.168.1.50 tools/backup.sh
-```
-
-Guarda en `backups/<modelo>/<fecha>/` la lista de apps (activas, desactivadas, de sistema y las que instalaste vos), cuál es la pantalla de inicio, los ajustes y una captura de pantalla. Git ignora esa carpeta: tiene el número de serie y los nombres de red de tu TV.
-
-### 4. (Opcional) Desactivar apps del fabricante
-
-Las apps se **desactivan**, no se desinstalan, y se pueden volver a activar (ver "Deshacer todo").
-
-```sh
-TV_HOST=192.168.1.50 tools/disable.sh examples/philips-65pud7906/debloat.txt
-```
-
-- `examples/philips-65pud7906/debloat.txt` es la lista que se usó en la Philips 65PUD7906. Revisala y poné `#` adelante de lo que quieras conservar.
-- Para otras marcas y modelos, [cleanyourtv](https://github.com/Gathin23/cleanyourtv/tree/main/examples) tiene más de cien listas probadas. Copiá la de tu TV a `examples/<tu-tv>/debloat.txt`.
-- `disable.sh` guarda lo necesario para deshacer en `~/.cleanyourtv/`, y no desactiva la app dueña de tu red Wi-Fi.
-
-### 5. Instalar el menú
-
-```sh
-TV_HOST=192.168.1.50 launcher/build-and-install.sh
-```
-
-El script:
-
-1. compila la app de `launcher/`,
-2. la instala y comprueba que abre,
-3. desactiva el launcher original (`com.google.android.tvlauncher` en Android TV, `com.google.android.apps.tv.launcherx` en Google TV),
-4. deja **WiiOS** como pantalla de inicio y verifica que Home lo abra. Si algo sale mal, vuelve a activar el launcher original.
-
-Apretá Home en el control para verlo. Si preferís no desactivar el launcher original, usá `STOCK_LAUNCHER=none`. Ojo: en muchas TVs el launcher original tiene prioridad, y mientras siga activo Home lo va a seguir abriendo.
-
-En Windows, con PowerShell:
-
-```powershell
-python -m venv tools\venv
-tools\venv\Scripts\python -m pip install --upgrade "pip>=26.2.2"
-tools\venv\Scripts\pip install -r tools\requirements.txt
-powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 -TvHost 192.168.1.50
-```
-
-### 6. Cerrar la depuración al terminar
-
-Mientras la depuración esté activada, cualquier computadora que ya autorizaste puede manejar la TV por la red. Cuando termines:
-
-1. Ajustes → Opciones para desarrolladores: desactivá la depuración por USB y por red. Si querés, tocá también "Revocar autorizaciones de depuración".
-2. Reiniciá la TV.
-3. Comprobá que quedó cerrada: `tools/venv/bin/python tools/adb-closed.py 192.168.1.50`
+Probado en una Philips 65PUD7906 (Android TV 11) y una TCL con Google TV (Android 14). Debería andar en cualquier Android TV 8.0 o posterior con pantalla 16:9.
 
 ## Usarlo con el control
 
-| Tecla | Qué hace |
-| --- | --- |
-| Flechas | Mueven la manito. Desde la última columna, la flecha derecha pasa de página. Desde la fila de abajo, la flecha abajo baja a los botones. |
-| OK | Abre el canal o el botón elegido. |
-| Atrás | Cierra la lista de entradas o la pantalla de aviso. |
-| Home | Vuelve al menú. |
+| Tecla | En Inicio | En WiiOS |
+| --- | --- | --- |
+| Flechas | Se mueven entre mosaicos, entradas y botones | Mueven la manito; desde la última columna pasan de página |
+| OK | Abre | Abre el canal o el botón |
+| Mantener OK (o ☰ Menú) | Remove from Home, App info | Move, Hide channel, App info |
+| Atrás | Sale de Reorganize | Cierra el menú abierto; en el menú, vuelve al inicio |
+| Home | — | Vuelve al inicio (en Fire TV, mantenelo para los ajustes) |
 
 ## Personalizar
 
-Cambiá lo que quieras y volvé a correr `launcher/build-and-install.sh` para aplicarlo.
+Cambiá lo que quieras y volvé a correr `launcher/build-and-install.sh`. Salvo que se diga otra cosa, todo está en `launcher/app/src/main/res/values/config.xml`.
 
 | Qué | Dónde |
 | --- | --- |
-| Qué apps van primero y en qué orden | `dock_apps` en `launcher/app/src/main/res/values/config.xml`. Son nombres de paquete; las demás apps siguen en orden alfabético. |
-| Apps que no aparecen como canal | `hidden_apps`, en el mismo archivo. |
-| Texto del botón izquierdo | `wii_settings_label` (por defecto `WiiOS`). |
-| Sonidos sí o no | `wii_sounds`. |
-| App de TV en vivo de la lista de entradas | `live_tv_package`. |
-| Textos de la pantalla de aviso | `wii_intro_title`, `wii_intro_body` y `wii_intro_continue` en `res/values*/strings.xml`. `values-es-rAR` usa voseo. |
-| Cómo suenan los sonidos | `tools/sounds/make_sounds.py`. Cambiá notas y duraciones y corré `python3 tools/sounds/make_sounds.py` (necesita numpy). |
-| Colores, tamaños y posiciones | Constantes al principio de `WiiMenuView.java`. El fondo y los paneles están en `WiiBase.java` y `WiiPalette.java`. |
-| App del botón SD | `sd_apps` en `config.xml` (la primera instalada). |
+| Qué apps van primero en WiiOS, y en qué orden | `dock_apps` (nombres de paquete; las demás siguen en orden alfabético) |
+| Apps que nunca son canal | `hidden_apps` |
+| Sonidos y música prendidos o apagados por defecto | `wii_sounds`, `wii_music` |
+| App de TV en vivo de la lista de entradas | `live_tv_package` |
+| App del botón SD | `sd_apps` (la primera instalada) |
+| Dónde busca versiones nuevas System Update | `update_repo` (por defecto `BuddyCrafted/Wii-TV`, que no tiene Inicio) |
+| Textos de la pantalla de aviso de WiiOS | `wii_intro_title`, `wii_intro_body`, `wii_intro_continue` en `res/values*/strings.xml` (`values-es-rAR` usa voseo) |
+| Cómo suenan los sonidos | `tools/sounds/make_sounds.py` (corrélo con Python 3 y numpy) |
+| Colores, tamaños y posiciones de WiiOS | Constantes al principio de `WiiMenuView.java`; `WiiBase.java`, `WiiPalette.java` |
 
-Para ver los nombres de paquete de tus apps:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'pm list packages -3'
-```
-
-Protector de pantalla con reloj:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'
-```
+Para ver los nombres de paquete de tus apps: `TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'pm list packages -3'`.
 
 ## Deshacer todo
 
-Para reactivar las apps que desactivaste y volver al launcher original, pasá la misma lista que usaste:
-
-```sh
-TV_HOST=192.168.1.50 tools/restore.sh examples/philips-65pud7906/debloat.txt com.google.android.tvlauncher
-```
-
-En Google TV el último argumento es `com.google.android.apps.tv.launcherx`. Después podés desinstalar WiiOS:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'pm uninstall com.gathin.tvhome'
-```
-
-Si solo querés volver al launcher original, sin tocar las demás apps:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'pm enable --user 0 com.google.android.tvlauncher'
-TV_HOST=192.168.1.50 tools/venv/bin/python tools/tv.py 'cmd package set-home-activity --user 0 com.google.android.tvlauncher/.MainActivity'
-```
+`TV_HOST=192.168.1.50 tools/restore.sh examples/philips-65pud7906/debloat.txt com.google.android.tvlauncher` reactiva las apps que desactivaste y le devuelve Home al launcher original. En Google TV el último argumento es `com.google.android.apps.tv.launcherx`. Después, `tools/venv/bin/python tools/tv.py 'pm uninstall com.gathin.tvhome'` desinstala Inicio y WiiOS.
 
 ## Problemas comunes
 
 - **Home sigue abriendo el launcher viejo.** En Google TV, el asistente de configuración (`com.google.android.tungsten.setupwraith`) también puede reclamar Home. Mirá la [guía de problemas de cleanyourtv](https://github.com/Gathin23/cleanyourtv/blob/main/docs/TROUBLESHOOTING.md) antes de desactivarlo: en algunas TVs es el dueño del Wi-Fi.
-- **Falta una app.** El menú muestra las apps hechas para TV. Fijate que no esté en `hidden_apps`.
-- **El botón SD no abre nada.** Tu TV no tiene ninguna de las apps de `sd_apps`; agregá la tuya a esa lista en `config.xml`.
-- **No se escuchan los sonidos.** Suben y bajan con el volumen de la TV. Fijate que `wii_sounds` sea `true`.
+- **Falta una app.** Fijate que no esté en `hidden_apps`, o sumala desde **Reorganize**.
+- **El botón SD no abre nada.** Tu TV no tiene ninguna de las apps de `sd_apps`. Agregá la tuya a esa lista.
 - **`tv.py` no conecta.** La TV y la computadora tienen que estar en la misma red, con la depuración activada, y tenés que aceptar el aviso en la pantalla de la TV.
 
-## Cómo está hecho
+## Aviso
 
-- `launcher/` es una app Android en Java. `WiiMenuActivity` es la pantalla de inicio y `WiiMenuView` dibuja todo: canales, reloj, botones, manito, aviso y la lista de entradas. `WiiBase` y `WiiPalette` calculan el fondo rayado y los paneles píxel por píxel, en un hilo aparte. `WiiSounds` reproduce los sonidos.
-- El código del launcher de cleanyourtv (`MainActivity`, con el título lainOS) sigue en el proyecto, pero ya no está declarado en el manifiesto: no se abre desde ningún lado. WiiOS es la única pantalla.
-- `tools/` tiene un cliente ADB por red en Python (`tv.py`, no hace falta instalar `adb`), los scripts para desactivar y restaurar apps, el respaldo y el generador de sonidos.
-- `tests/` prueba los scripts contra una TV simulada: `python3 -m unittest discover -s tests`.
+Es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "Wii" y "Mii" son marcas de Nintendo. El repositorio no trae nada de Nintendo: ni logos, ni tipografías, ni imágenes, ni sonidos. Todo lo que se ve está dibujado por código, y los sonidos se sintetizan con `tools/sounds/make_sounds.py`. iiMii Maker es una app de Nivium. No viene incluida acá, y este proyecto no está afiliado a ella.
 
 ## Créditos y licencia
 
-- Basado en [cleanyourtv](https://github.com/Gathin23/cleanyourtv) de Gathin (licencia MIT): las herramientas ADB, los scripts para desactivar y restaurar apps y la base del launcher.
+- [BuddyCrafted/Wii-TV](https://github.com/BuddyCrafted/Wii-TV): la edición en la que se basa este fork (sticks, Fire TV, Shop, Games y las versiones para computadora y LG).
+- [wii-tv](https://github.com/MauroProto/wii-tv) de MauroProto (MIT): el menú de canales y el Canal Mii originales.
+- [cleanyourtv](https://github.com/Gathin23/cleanyourtv) de Gathin (MIT): las herramientas ADB, los scripts para desactivar y restaurar apps y la base del launcher.
+- El aspecto de Inicio sigue a [Ansub/tv-detox](https://github.com/Ansub/tv-detox).
+- La redirección de Home en Fire TV sigue a [firetv-glass-launcher](https://github.com/ivantrj/firetv-glass-launcher) de ivantrj (MIT).
+- [iiMii Maker](https://nivium.itch.io/iimii-maker) de Nivium: el editor de Miis que abre WiiOS cuando está instalado (no viene incluido).
 - Tipografía Outfit, con licencia SIL Open Font License 1.1 (`launcher/FONT-LICENSE-OFL.txt`).
 - Licencia MIT: ver [LICENSE](LICENSE).
