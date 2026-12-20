@@ -918,7 +918,8 @@ public class HomeActivity extends Activity {
         closeAddPanel();
         PackageManager pm = getPackageManager();
         FrameLayout panel = new FrameLayout(this);
-        panel.setBackgroundColor(0xEB0B0909);
+        // Home's own wallpaper, solid: a screen of its own rather than a veil over Home.
+        panel.setBackground(new Wallpaper(wallpaper()));
         panel.setClickable(true);
 
         LinearLayout column = new LinearLayout(this);
