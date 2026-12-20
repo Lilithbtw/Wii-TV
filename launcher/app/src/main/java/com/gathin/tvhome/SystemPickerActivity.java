@@ -120,8 +120,8 @@ public class SystemPickerActivity extends Activity {
             }
         }
         if (launch == null) {
-            // WiiOS: back to the menu (also when opened from the TV's app row, with no menu behind).
-            startActivity(new Intent(this, WiiMenuActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+            // This app's own Home screen (also when opened from the TV's app row, with nothing behind).
+            startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                     | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         }
         finish();
@@ -207,14 +207,12 @@ public class SystemPickerActivity extends Activity {
                 clip.addRoundRect(l * s, top * s, r * s, b * s, rad * s, rad * s, android.graphics.Path.Direction.CW);
                 c.clipPath(clip);
                 if (systems.get(i).info == null) {
-                    // WiiOS: the menu's stripes and wordmark.
-                    p.setColor(0xFFF4F6F8);
+                    // This app's Home screen: its dark Dusk wallpaper and its name.
+                    p.setColor(0xFF0E0B0B);
                     c.drawRect(l * s, top * s, r * s, b * s, p);
-                    p.setColor(0x14000000);
-                    for (float y = top + 4f; y < b; y += 9.472f) c.drawRect(l * s, y * s, r * s, (y + 2.2f) * s, p);
-                    text.setColor(0xFF8C8C8C);
+                    text.setColor(0xFFFFFFFF);
                     text.setTextSize(cardH * 0.3f * s);
-                    c.drawText("WiiOS", (l + cardW / 2f) * s, (top + cardH * 0.6f) * s, text);
+                    c.drawText(systems.get(i).label, (l + cardW / 2f) * s, (top + cardH * 0.6f) * s, text);
                 } else if (art[i] != null) {
                     Drawable d = art[i];
                     int iw = d.getIntrinsicWidth(), ih = d.getIntrinsicHeight();

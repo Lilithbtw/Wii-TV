@@ -313,7 +313,7 @@ final class RemoteServer {
                     // fall back to WiiOS
                 }
             }
-            Intent home = new Intent(app, WiiMenuActivity.class)
+            Intent home = new Intent(app, HomeActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             try {
                 app.startActivity(home);

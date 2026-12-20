@@ -1,12 +1,21 @@
 # wii-tv
 
-The Wii channel menu as the home screen of your Android TV.
+A quiet home screen for your Android TV, with the Wii channel menu (WiiOS) as an app you open whenever you like.
 
 ![WiiOS on a Philips 65PUD7906](docs/wii-menu.jpg)
 
 wii-tv replaces the home screen of an Android TV with a menu in the style of the Wii Menu: twelve channels to a page, the segment clock, the date, the round buttons, a pointing hand that follows your selection and sounds as you move. Each channel is one of your apps, with its own banner. When the TV turns on, a white notice screen comes up, as on the console, and OK takes you to the menu.
 
 Español: [README.es.md](README.es.md)
+
+## Home screen and WiiOS
+
+Home is a plain, ad-free screen in the style of [Ansub/tv-detox](https://github.com/Ansub/tv-detox) (`HomeActivity`): a big clock and the date, a network icon, rows of six 16:9 app tiles, then the TV's HDMI inputs, **Settings** and **Add app**, on a dark painted gradient. Nothing is suggested or advertised.
+
+- **WiiOS is an app, not the home screen.** It's the first tile on Home (and has its own tile in the TV's app row). Opening it plays the welcome screen and shows the channel menu; Back on the bare menu returns to Home.
+- **Your tiles.** Until you change anything, Home shows WiiOS and up to five installed TV apps. Hold OK (or press Menu) on a tile for **Move left**, **Move right**, **Remove from Home** and **App info**; **Add app** puts any installed app (or WiiOS again) on the screen.
+- **Settings tile.** The TV's own settings, the wallpaper (Dusk, Night, Forest, Graphite) and **Choose an interface**.
+- The install script makes **Home** the TV's home screen. Everything below about the channel menu happens inside WiiOS.
 
 ## This edition: streaming sticks and extra features
 
@@ -88,7 +97,7 @@ Run every command from the repository folder, and replace `192.168.1.50` with yo
    The first time, the TV asks whether to allow debugging. Tick "Always allow from this computer" and accept. The key that authorises your computer is kept in `tools/adbkey/`; git ignores it. Do not share it.
 3. **Back up.** `TV_HOST=192.168.1.50 tools/backup.sh` saves the app lists, the current home screen, the settings and a screenshot to `backups/<model>/<date>/`. Git ignores that folder because it holds the TV's serial number and network names.
 4. **(Optional) Disable vendor apps.** `TV_HOST=192.168.1.50 tools/disable.sh examples/philips-65pud7906/debloat.txt`. Apps are disabled, not uninstalled. Review the list first and put `#` in front of anything you want to keep. For other brands, [cleanyourtv](https://github.com/Gathin23/cleanyourtv/tree/main/examples) has more than a hundred tested lists.
-5. **Install the menu.** `TV_HOST=192.168.1.50 launcher/build-and-install.sh` builds the app, installs it, checks that it starts, disables the stock launcher and makes **WiiOS** the home screen. If anything goes wrong, it turns the stock launcher back on. On Windows: `powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 -TvHost 192.168.1.50`.
+5. **Install the menu.** `TV_HOST=192.168.1.50 launcher/build-and-install.sh` builds the app, installs it, checks that it starts, disables the stock launcher and makes **Home** the home screen, with WiiOS as its first tile. If anything goes wrong, it turns the stock launcher back on. On Windows: `powershell -ExecutionPolicy Bypass -File launcher\build-and-install.ps1 -TvHost 192.168.1.50`.
 6. **Close debugging when you are done.** Turn USB and network debugging off in Developer options (optionally "Revoke USB debugging authorisations"), restart the TV, and check with `tools/venv/bin/python tools/adb-closed.py 192.168.1.50`.
 
 ## Remote

@@ -6,7 +6,7 @@ import android.os.SystemClock;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
- * Google TV and Android TV, optional: brings WiiOS up whenever the TV's own home screen appears (Home pressed,
+ * Google TV and Android TV, optional: brings the Home screen (HomeActivity) up whenever the TV's own home screen appears (Home pressed,
  * Back out of an app, power-on), for TVs whose system launcher keeps Home even when WiiOS is set as the home
  * app, as some TCL builds do. Nothing on the TV is disabled: switch this on or off in the TV's own Settings >
  * Accessibility (WiiOS Home button), with no computer needed.
@@ -30,7 +30,7 @@ public class GoogleTvHomeService extends AccessibilityService {
     static final String KEY_HOME_OPENS = "gtv_home_opens_wiios", KEY_RETURN = "gtv_return_to_wiios";
     private long lastLaunch;
     private long homeKeyAt;
-    /** Set when WiiOS opens an app (WiiMenuActivity); the next home window decides where its exit lands. */
+    /** Set when Home or WiiOS opens an app; the next home window decides where its exit lands. */
     private static volatile boolean appFromWiiOS;
 
     static void openedFromWiiOS() {
@@ -72,7 +72,7 @@ public class GoogleTvHomeService extends AccessibilityService {
         if (now - lastLaunch < DEBOUNCE_MS) return;
         lastLaunch = now;
         try {
-            startActivity(new Intent(this, WiiMenuActivity.class)
+            startActivity(new Intent(this, HomeActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                             | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException ignored) {

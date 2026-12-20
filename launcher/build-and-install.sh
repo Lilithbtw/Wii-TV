@@ -76,7 +76,7 @@ if [ "$FIRE_TV" = 1 ]; then
     *) echo "ERROR: pm install failed." >&2; exit 1 ;;
   esac
   push_music
-  START_OUT=$("$PY" -I ../tools/tv.py 'am start -W -n com.gathin.tvhome/.WiiMenuActivity')
+  START_OUT=$("$PY" -I ../tools/tv.py 'am start -W -n com.gathin.tvhome/.HomeActivity')
   echo "$START_OUT"
   if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT" | grep -qi '^Error'; then
     echo "ERROR: the launcher did not start (see above); the Home button was not redirected." >&2
@@ -93,10 +93,10 @@ if [ "$FIRE_TV" = 1 ]; then
     "appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow 2>/dev/null; echo updates-allowed" \
     "cmd package compile -m speed -f com.gathin.tvhome" \
     "s=\$(settings get secure enabled_accessibility_services); case \"\$s\" in *FireTvHomeService*) ;; null|'') settings put secure enabled_accessibility_services $SVC ;; *) settings put secure enabled_accessibility_services \"\$s:$SVC\" ;; esac; settings put secure accessibility_enabled 1; echo FireTvHomeService enabled" \
-    "am start -n com.gathin.tvhome/.WiiMenuActivity" \
+    "am start -n com.gathin.tvhome/.HomeActivity" \
     | "$PY" -I ../tools/tv.py --batch
   get_smarttube
-  echo "Installed. Press Home on the remote to see it; hold Home for Settings."
+  echo "Installed. Press Home on the remote to see the Home screen (hold Home for Settings); WiiOS is its first tile."
   exit 0
 fi
 
@@ -166,7 +166,7 @@ push_music
 # fails only prints an "Error:" line, and the stock launcher would be disabled anyway, leaving the TV
 # with no usable Home (#239). "Status: ok" from `am start -W` means the activity really came up;
 # the HOME resolution further down only names a component, it does not prove the activity starts.
-START_OUT=$("$PY" -I ../tools/tv.py 'am start -W -n com.gathin.tvhome/.WiiMenuActivity')
+START_OUT=$("$PY" -I ../tools/tv.py 'am start -W -n com.gathin.tvhome/.HomeActivity')
 echo "$START_OUT"
 # Both halves matter: some builds answer "Status: ok" for a task that was merely brought to the
 # front, and an activity that cannot start still prints "Error: Activity not started".
@@ -182,7 +182,7 @@ printf '%s\n' \
   "appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow 2>/dev/null; echo updates-allowed" \
   "cmd package compile -m speed -f com.gathin.tvhome" \
   "$DISABLE_STOCK" \
-  "cmd package set-home-activity --user 0 com.gathin.tvhome/.WiiMenuActivity" \
+  "cmd package set-home-activity --user 0 com.gathin.tvhome/.HomeActivity" \
   "am force-stop com.gathin.tvhome" \
   "am start -a android.intent.action.MAIN -c android.intent.category.HOME" \
   | "$PY" -I ../tools/tv.py --batch
@@ -257,4 +257,4 @@ enable_service() {   # appends to enabled_accessibility_services without droppin
 if [ "${INPUT_KEY_SERVICE:-0}" = 1 ]; then enable_service InputKeyService; fi
 if [ "${HOME_KEY_SERVICE:-0}" = 1 ]; then enable_service HomeKeyService; fi
 get_smarttube
-echo "Installed. Press Home on the remote to see it."
+echo "Installed. Press Home on the remote to see the Home screen; WiiOS is its first tile."

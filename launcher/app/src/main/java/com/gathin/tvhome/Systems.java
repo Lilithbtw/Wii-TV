@@ -20,9 +20,9 @@ import java.util.Set;
  * WiiOS Settings or with the Choose a system tile in the TV's app row. Accounts, apps and settings are the
  * TV's and stay as they are; only the home screen changes.
  *
- * WiiOS stays the TV's real home: while another system is chosen, Home presses that reach the menu are
- * handed straight on to it (and on Fire TV the Home redirect stands aside). Opening WiiOS from its tile
- * still shows WiiOS.
+ * HomeActivity stays the TV's real home: while another system is chosen, Home presses that reach it are
+ * handed straight on to it (and on Fire TV the Home redirect stands aside). WiiOS itself is an app and
+ * opens from its tile whichever system is chosen. "WiiOS" below means this app's Home screen.
  */
 final class Systems {
     private Systems() {}
@@ -56,7 +56,8 @@ final class Systems {
     /** WiiOS first, then every other home screen on the TV. */
     static List<Sys> list(Context c) {
         List<Sys> out = new ArrayList<>();
-        out.add(new Sys(WIIOS, "WiiOS", null));
+        // The id stays "wiios" so a choice saved before HomeActivity existed still means this app's home.
+        out.add(new Sys(WIIOS, c.getString(R.string.home_name), null));
         PackageManager pm = c.getPackageManager();
         Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
         for (ResolveInfo ri : pm.queryIntentActivities(home, 0)) {
@@ -121,7 +122,7 @@ final class Systems {
     static String activeLabel(Context c) {
         String id = active(c);
         for (Sys s : list(c)) if (s.id.equals(id)) return s.label;
-        return "WiiOS";
+        return c.getString(R.string.home_name);
     }
 
     static Intent launch(Context c, String id) {

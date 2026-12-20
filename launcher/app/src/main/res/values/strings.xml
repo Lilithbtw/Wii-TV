@@ -53,8 +53,8 @@
     <string name="enable">Enable</string>
     <string name="input_key_service_description">Opens the input switcher when the remote\'s Input button is pressed.</string>
     <string name="home_key_name">Home button</string>
-    <string name="fire_home_name">Wii menu as Fire TV home</string>
-    <string name="fire_home_description">Makes the remote\'s Home button open the channel menu and keeps it in front of the Amazon home screen. Hold Home for Settings.</string>
+    <string name="fire_home_name">Home screen as Fire TV home</string>
+    <string name="fire_home_description">Makes the remote\'s Home button open the Home screen and keeps it in front of the Amazon home screen. Hold Home for Settings.</string>
     <string name="home_key_description">Makes the remote\'s Home button open this launcher.</string>
     <string name="card_prompt_title">New card from %1$s</string>
     <string name="card_prompt_body">%1$s can show a card on your home screen. Keeping it hidden leaves the app\'s normal tile as it is.</string>
@@ -171,11 +171,11 @@
     <string name="set_system">Change interface</string>
     <string name="set_system_choose">Choose an interface</string>
     <string name="set_system_ask">Ask at every power-on</string>
-    <string name="gtv_home_name">WiiOS Home button</string>
-    <string name="gtv_home_description">Brings WiiOS up when you press Home, or when an app you opened from WiiOS closes, as you set in WiiOS Settings → Change interface. It only notices when the TV\'s own home screen appears and when the Home button is pressed; it doesn\'t read anything on screen or what you type. Turn it off to have Home go to the TV\'s own home again.</string>
-    <string name="set_home_button">Home button opens WiiOS</string>
-    <string name="set_apps_return">Apps opened from WiiOS return to WiiOS</string>
-    <string name="set_home_button_manual">Choose WiiOS Home button and turn it on (or off), then press Back.</string>
+    <string name="gtv_home_name">Home button helper</string>
+    <string name="gtv_home_description">Brings the Home screen up when you press Home, or when an app you opened from Home or WiiOS closes, as you set in WiiOS Settings → Change interface. It only notices when the TV\'s own home screen appears and when the Home button is pressed; it doesn\'t read anything on screen or what you type. Turn it off to have Home go to the TV\'s own home again.</string>
+    <string name="set_home_button">Home button opens the Home screen</string>
+    <string name="set_apps_return">Apps return to the Home screen</string>
+    <string name="set_home_button_manual">Choose Home button helper and turn it on (or off), then press Back.</string>
     <string name="theme_auto">Automatic (changes with the seasons)</string>
     <string name="theme_auto_now">Automatic: %1$s</string>
     <string name="accent_theme">Theme\'s own</string>
@@ -393,4 +393,21 @@
     <string name="mii_kb_shift">Shift</string>
     <string name="mii_kb_space">Space</string>
     <string name="mii_kb_delete">Delete</string>
+    <!-- The Home screen (HomeActivity), in the style of Ansub/tv-detox; WiiOS is one of its tiles. -->
+    <string name="home_name">Home</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_add_app">Add app</string>
+    <string name="home_all_added">Every app is already on Home</string>
+    <string name="home_move_left">Move left</string>
+    <string name="home_move_right">Move right</string>
+    <string name="home_remove">Remove from Home</string>
+    <string name="home_app_info">App info</string>
+    <string name="home_tv_settings">TV settings</string>
+    <string name="home_wallpaper">Wallpaper: %1$s</string>
+    <string name="home_wp_dusk">Dusk</string>
+    <string name="home_wp_night">Night</string>
+    <string name="home_wp_forest">Forest</string>
+    <string name="home_wp_graphite">Graphite</string>
+    <string name="home_online">Connected</string>
+    <string name="home_offline">Not connected</string>
 </resources>

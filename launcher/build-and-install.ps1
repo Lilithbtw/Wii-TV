@@ -83,7 +83,7 @@ if ($maker -like 'Amazon*') {
     Write-Host $out
     if ("$out" -notmatch 'Success') { throw 'pm install failed' }
     Push-Music
-    $start = (& $py -I ..\tools\tv.py 'am start -W -n com.gathin.tvhome/.WiiMenuActivity') -join "`n"
+    $start = (& $py -I ..\tools\tv.py 'am start -W -n com.gathin.tvhome/.HomeActivity') -join "`n"
     Write-Host $start
     if ($start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw 'the launcher did not start (see above); the Home button was not redirected' }
     $svc = 'com.gathin.tvhome/.FireTvHomeService'
@@ -95,10 +95,10 @@ if ($maker -like 'Amazon*') {
         'appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow 2>/dev/null; echo updates-allowed',
         'cmd package compile -m speed -f com.gathin.tvhome',
         "s=`$(settings get secure enabled_accessibility_services); case `"`$s`" in *FireTvHomeService*) ;; null|'') settings put secure enabled_accessibility_services $svc ;; *) settings put secure enabled_accessibility_services `"`$s:$svc`" ;; esac; settings put secure accessibility_enabled 1; echo FireTvHomeService enabled",
-        'am start -n com.gathin.tvhome/.WiiMenuActivity'
+        'am start -n com.gathin.tvhome/.HomeActivity'
     ) | & $py -I ..\tools\tv.py --batch
     Get-SmartTube
-    Write-Host 'Installed. Press Home on the remote to see it; hold Home for Settings.'
+    Write-Host 'Installed. Press Home on the remote to see the Home screen (hold Home for Settings); WiiOS is its first tile.'
     exit 0
 }
 
@@ -136,12 +136,12 @@ Write-Host $out
 if ("$out" -notmatch 'Success') { throw 'pm install failed; the stock launcher was left untouched' }
 Push-Music
 # Android 9 only accepts a component here; Android 10+ also takes a bare package name.
-$out = & $py -I ..\tools\tv.py 'cmd package set-home-activity --user 0 com.gathin.tvhome/.WiiMenuActivity'
+$out = & $py -I ..\tools\tv.py 'cmd package set-home-activity --user 0 com.gathin.tvhome/.HomeActivity'
 Write-Host $out
 if ("$out" -match 'Error') { throw 'could not set the new launcher as home; the stock launcher was left untouched' }
 # Start the launcher on its own, before the stock Home is touched (see build-and-install.sh, #239):
 # in the batch a failed start only prints an Error line and the stock launcher would be disabled anyway.
-$start = (& $py -I ..\tools\tv.py 'am start -W -n com.gathin.tvhome/.WiiMenuActivity') -join "`n"
+$start = (& $py -I ..\tools\tv.py 'am start -W -n com.gathin.tvhome/.HomeActivity') -join "`n"
 Write-Host $start
 if ($start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw "the new launcher did not start (see above); $StockLauncher was left enabled" }
 @(
@@ -152,7 +152,7 @@ if ($start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw "the n
     'appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow 2>/dev/null; echo updates-allowed',
     'cmd package compile -m speed -f com.gathin.tvhome',
     $disableStock,
-    'cmd package set-home-activity --user 0 com.gathin.tvhome/.WiiMenuActivity',
+    'cmd package set-home-activity --user 0 com.gathin.tvhome/.HomeActivity',
     'am force-stop com.gathin.tvhome',
     'am start -a android.intent.action.MAIN -c android.intent.category.HOME'
 ) | & $py -I ..\tools\tv.py --batch
@@ -179,4 +179,4 @@ function Enable-Service([string]$Name) {
 if ($InputKeyService) { Enable-Service 'InputKeyService' }
 if ($HomeKeyService) { Enable-Service 'HomeKeyService' }
 Get-SmartTube
-Write-Host 'Installed. Press Home on the remote to see it.'
+Write-Host 'Installed. Press Home on the remote to see the Home screen; WiiOS is its first tile.'

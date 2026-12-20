@@ -11,7 +11,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -26,8 +25,6 @@ import android.view.KeyEvent;
 import android.widget.Toast;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -75,9 +72,7 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
     /** The welcome screen plays once per boot and whenever the screen comes back on, as at power-on. */
     private boolean introPending;
     /** The menu was opened as the TV's home (Home pressed, power-on), not from its tile in the app row. */
-    private boolean cameAsHome = true;
     /** The welcome screen waits for the system picker shown at power-on. */
-    private boolean introAfterPicker;
     private boolean appsDirty = true;
     private boolean resumed;
     private String liveTvPkg;
@@ -93,16 +88,9 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
                 menu.playIntro();
                 return;
             }
+            // WiiOS is an app, not the home screen: power-on goes to Home, and WiiOS shows its welcome
+            // screen the next time it comes to the front.
             introPending = true;
-            // Power-on always lands here, even where the firmware would return to the last app. Android
-            // lets the current home app start activities from the background.
-            // A HOME intent, so the system brings back its home task instead of starting a second copy.
-            try {
-                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                        .setPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (RuntimeException e) {
-                // Not allowed on this build; the menu still shows the next time Home is pressed.
-            }
         }
     };
 
@@ -159,7 +147,6 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         }
         liveTvPkg = getString(R.string.live_tv_package);
         miiStore = new MiiStore(this);
-        cameAsHome = getIntent() == null || getIntent().hasCategory(Intent.CATEGORY_HOME);
         // First start after an update: say so.
         int lastBuild = prefs.getInt("last_build", BuildConfig.WIIOS_BUILD);
         if (lastBuild < BuildConfig.WIIOS_BUILD) {
@@ -189,15 +176,8 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         super.onResume();
         resumed = true;
         GoogleTvHomeService.backInWiiOS();
-        // Another system is in use: Home goes straight on to it (opening WiiOS from its tile still shows WiiOS).
-        if (cameAsHome && !introPending && Systems.forward(this)) return;
         // Back on the menu, so any Settings visit is over: the Amazon home gets covered again.
         FireTvHomeService.coverAmazonHome();
-        if (DeviceProfile.fireTv()) {
-            // Once the menu has drawn, drop the picture the Home redirect put up, then refresh that picture.
-            menu.postDelayed(() -> { if (resumed) FireTvHomeService.menuShown(); }, 60);
-            menu.postDelayed(saveCover, 2500);
-        }
         if (Profiles.current(this) != profileId) switchProfile();
         if (appsDirty || miiStore.version() != miiVersion) reloadApps();
         askForDrive();
@@ -214,59 +194,14 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         maybeCheckForUpdate();
         if (introPending) {
             introPending = false;
-            if (Systems.firstChoice(this)) {
-                // The first time: how should the TV look? A one-time choice, changed later in Settings.
-                introAfterPicker = true;
-                startActivity(new Intent(this, SystemPickerActivity.class).putExtra(SystemPickerActivity.EXTRA_FIRST, true));
-            } else if (cameAsHome && Systems.offerAtStart(this)) {
-                introAfterPicker = true;
-                startActivity(new Intent(this, SystemPickerActivity.class).putExtra(SystemPickerActivity.EXTRA_COUNTDOWN, true));
-            } else if (cameAsHome && Systems.forward(this)) {
-                introAfterPicker = true;
-            } else {
-                menu.playIntro();
-            }
-        } else if (introAfterPicker && Systems.wiiosActive(this)) {
-            introAfterPicker = false;
             menu.playIntro();
         }
     }
-
-    /**
-     * Saves a half-size picture of the menu for FireTvHomeService's cover: what you see the moment you press
-     * Home on Fire TV, while Fire OS holds the real menu back for its app-switch delay.
-     */
-    private final Runnable saveCover = () -> {
-        if (!resumed || menu.getWidth() == 0 || menu.getHeight() == 0) return;
-        Bitmap shot;
-        try {
-            shot = Bitmap.createBitmap(menu.getWidth() / 2, menu.getHeight() / 2, Bitmap.Config.RGB_565);
-            Canvas c = new Canvas(shot);
-            c.scale(0.5f, 0.5f);
-            menu.draw(c);
-        } catch (RuntimeException | OutOfMemoryError e) {
-            return;
-        }
-        File dir = getCacheDir();
-        new Thread(() -> {
-            File tmp = new File(dir, FireTvHomeService.COVER_FILE + ".tmp");
-            try (FileOutputStream out = new FileOutputStream(tmp)) {
-                shot.compress(Bitmap.CompressFormat.JPEG, 85, out);
-            } catch (IOException e) {
-                return;
-            } finally {
-                shot.recycle();
-            }
-            if (tmp.renameTo(new File(dir, FireTvHomeService.COVER_FILE))) FireTvHomeService.coverSaved();
-        }, "menu-cover").start();
-    };
 
     @Override
     protected void onPause() {
         super.onPause();
         resumed = false;
-        FireTvHomeService.menuHidden();
-        menu.removeCallbacks(saveCover);
         menu.stop();
         music.pause();
     }
@@ -296,7 +231,6 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        cameAsHome = intent.hasCategory(Intent.CATEGORY_HOME);
         // Opened from its tile (WiiOS used as an app): the welcome screen each time, like turning on the console.
         if (fromTile(intent)) {
             if (resumed) {
@@ -448,19 +382,23 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        // Home has nowhere to go back to; Back only closes what is open.
-        menu.back();
+        // Back closes what is open on the menu; on the bare menu it leaves WiiOS, back to Home.
+        if (!menu.back()) {
+            sounds.play(WiiSounds.BACK);
+            finish();
+        }
     }
 
-    /** Opened from WiiOS's tile in the TV's app row, rather than by Home or coming back from an app. */
+    /** Opened from a WiiOS tile (on Home or in the TV's app row), rather than coming back from an app. */
     private static boolean fromTile(Intent i) {
         return i != null && Intent.ACTION_MAIN.equals(i.getAction())
                 && (i.hasCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) || i.hasCategory(Intent.CATEGORY_LAUNCHER));
     }
 
     /**
-     * True on the first start since the TV booted. Android may kill the home process while a big app runs,
+     * True on the first start since the TV booted. Android may kill WiiOS's process while a big app runs,
      * and coming back from it must not replay the welcome screen.
      */
     private boolean firstStartThisBoot() {

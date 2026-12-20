@@ -23,7 +23,8 @@ import android.widget.ImageView;
 import java.io.File;
 
 /**
- * Makes the channel menu the home screen on Fire TV. Fire OS protects its own launcher: it cannot be
+ * Makes the Home screen (HomeActivity) the home screen on Fire TV; WiiOS opens from its tile there.
+ * "The menu" below is that Home screen. Fire OS protects its own launcher: it cannot be
  * disabled, and set-home-activity is accepted but ignored. So this service:
  *  - consumes the remote's Home button and opens the channel menu instead;
  *  - holding Home opens Settings, since the Fire OS quick panel never sees the key any more;
@@ -45,7 +46,7 @@ public class FireTvHomeService extends AccessibilityService {
     /** One launch per Home press or launcher flash. */
     private static final long DEBOUNCE_MS = 600;
 
-    /** Picture of the menu that WiiMenuActivity saves (cacheDir) and the cover shows. */
+    /** Picture of the Home screen that HomeActivity saves (cacheDir) and the cover shows. */
     static final String COVER_FILE = "menu-cover.jpg";
     /** The app-switch delay is 5 s; past this the cover goes even if the menu never arrived. */
     private static final long COVER_TIMEOUT_MS = 8000;
@@ -132,7 +133,7 @@ public class FireTvHomeService extends AccessibilityService {
         return className != null && className.toString().contains("HomeActivity");
     }
 
-    /** The menu is showing again (WiiMenuActivity.onResume): cover the Amazon home again from now on. */
+    /** Home is showing again (HomeActivity.onResume): cover the Amazon home again from now on. */
     static void coverAmazonHome() {
         amazonScreenAllowed = false;
         storeVisit = false;
@@ -280,7 +281,7 @@ public class FireTvHomeService extends AccessibilityService {
     }
 
     private void startMenu() {
-        startActivity(new Intent(this, WiiMenuActivity.class)
+        startActivity(new Intent(this, HomeActivity.class)
                 // No transition: every millisecond of animation here is time the Amazon home stays on screen.
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                         | Intent.FLAG_ACTIVITY_NO_ANIMATION));
