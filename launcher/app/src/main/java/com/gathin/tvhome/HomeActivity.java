@@ -43,6 +43,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -70,8 +71,9 @@ import java.util.Set;
  * WiiOS is not the home screen any more: it is an app like the others, the first tile here, and opens
  * (with its welcome screen) whenever it's picked. Its Back on the channel menu comes back here.
  *
- * Laid out for 1920x1080 and scaled to the screen. Hold OK (or press Menu) on a tile to move or remove it;
- * the Add app tile puts any installed app on the screen.
+ * Laid out for 1920x1080 and scaled to the screen. The apps are one row that scrolls sideways, WiiOS always
+ * first. Hold OK (or press Menu) on any other app to move it anywhere in the row with the arrows, or to
+ * remove it; the Add app tile puts any installed app on the screen.
  */
 public class HomeActivity extends Activity {
     static final String PREFS = "home";
@@ -81,7 +83,7 @@ public class HomeActivity extends Activity {
 
     private static final int DESIGN_WIDTH = 1920;
     private static final int MARGIN = 96, GAP = 36, RADIUS = 26, PER_ROW = 6, MAX_INPUTS = 4;
-    private static final int ROW1_TOP = 604, ROW_STEP = 224, GRID_MIN_TOP = 400;
+    private static final int ROW1_TOP = 604, ROW_STEP = 224;
     private static final int TILE_W = (DESIGN_WIDTH - 2 * MARGIN - (PER_ROW - 1) * GAP) / PER_ROW;
     private static final int TILE_H = TILE_W * 9 / 16;
     private static final int GLASS = 0x13FFFFFF, GLASS_FOCUSED = 0x38FFFFFF, GLASS_STROKE = 0x17FFFFFF;
@@ -103,6 +105,11 @@ public class HomeActivity extends Activity {
     private FrameLayout root;
     private ScrollView scroll;
     private LinearLayout page;
+    /** The app row, which scrolls sideways. */
+    private HorizontalScrollView appScroll;
+    private LinearLayout appRow;
+    /** The app tile being moved with the arrows, or null. */
+    private View moving;
     private ImageView network;
     private Typeface regular, semibold;
     private boolean resumed;
@@ -184,7 +191,7 @@ public class HomeActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setClipChildren(false);
         page.setClipToPadding(false);
-        page.setPadding(px(MARGIN), 0, px(MARGIN), px(MARGIN));
+        page.setPadding(0, 0, 0, px(MARGIN));
         scroll.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -214,7 +221,9 @@ public class HomeActivity extends Activity {
         cameAsHome = isHomeIntent(intent);
         // Home pressed while already here: back to the top, on the first tile.
         if (resumed && cameAsHome) {
+            endMove();
             scroll.smoothScrollTo(0, 0);
+            if (appScroll != null) appScroll.smoothScrollTo(0, 0);
             View first = page.findViewWithTag(firstAppKey());
             if (first != null) first.requestFocus();
         }
@@ -253,6 +262,7 @@ public class HomeActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        endMove();
         FireTvHomeService.menuHidden();
         root.removeCallbacks(saveCover);
         try {
@@ -310,19 +320,29 @@ public class HomeActivity extends Activity {
         }
         focusKey = null;
 
+        moving = null;
         List<Tile> apps = appTiles();
         List<Tile> bottom = bottomTiles();
-        int appRows = Math.max(1, (apps.size() + PER_ROW - 1) / PER_ROW);
-        int rows = appRows + 1;
-        int top = Math.max(GRID_MIN_TOP, ROW1_TOP - Math.max(0, rows - 2) * ROW_STEP);
 
         page.removeAllViews();
-        page.addView(header(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(top)));
-        for (int r = 0; r < appRows; r++) {
-            int from = r * PER_ROW;
-            page.addView(row(apps.subList(Math.min(from, apps.size()), Math.min(from + PER_ROW, apps.size()))));
-        }
-        page.addView(row(bottom));
+        page.addView(header(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW1_TOP)));
+        // The apps: one row, as long as it needs to be, scrolling sideways. It spans the whole screen, so a
+        // focused tile at either end can grow without being cut off; the margin is the row's own padding.
+        appScroll = new HorizontalScrollView(this);
+        appScroll.setHorizontalScrollBarEnabled(false);
+        appScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        appScroll.setClipChildren(false);
+        appScroll.setClipToPadding(false);
+        // Apps past the edge fade out; scrolling also keeps this much room beside the focused tile.
+        appScroll.setHorizontalFadingEdgeEnabled(true);
+        appScroll.setFadingEdgeLength(px(MARGIN));
+        appRow = row(apps);
+        appRow.setPadding(px(MARGIN), 0, px(MARGIN - GAP), 0);
+        appScroll.addView(appRow, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(ROW_STEP)));
+        page.addView(appScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_STEP)));
+        LinearLayout bottomRow = row(bottom);
+        bottomRow.setPadding(px(MARGIN), 0, 0, 0);
+        page.addView(bottomRow);
 
         View target = keep == null ? null : page.findViewWithTag(keep);
         if (target == null && !apps.isEmpty()) target = page.findViewWithTag(apps.get(0).key);
@@ -334,6 +354,7 @@ public class HomeActivity extends Activity {
     private View header() {
         FrameLayout h = new FrameLayout(this);
         h.setClipChildren(false);
+        h.setPadding(px(MARGIN), 0, px(MARGIN), 0);
 
         TextClock date = new TextClock(this);
         String datePattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM");
@@ -378,10 +399,11 @@ public class HomeActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setClipChildren(false);
         row.setClipToPadding(false);
-        for (int i = 0; i < tiles.size(); i++) {
+        for (Tile t : tiles) {
+            // The same gap after every tile, so a tile can be moved to any place in the row as it is.
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(TILE_W), px(ROW_STEP));
-            if (i > 0) lp.leftMargin = px(GAP);
-            row.addView(cell(tiles.get(i)), lp);
+            lp.rightMargin = px(GAP);
+            row.addView(cell(t), lp);
         }
         return row;
     }
@@ -523,24 +545,25 @@ public class HomeActivity extends Activity {
     }
 
     private Tile wiiosTile() {
-        return new Tile(WIIOS, getString(R.string.app_name), getDrawable(R.drawable.banner), null, this::openWiiOS, true);
+        // Always the first tile: it can't be moved or removed.
+        return new Tile(WIIOS, getString(R.string.app_name), getDrawable(R.drawable.banner), null, this::openWiiOS, false);
     }
 
     /**
-     * The saved list, or until one is saved: WiiOS, the usual streaming apps that are installed, then other
-     * TV apps, up to one row.
+     * WiiOS, then the saved order, or until one is saved the usual streaming apps that are installed, then
+     * other TV apps, up to a screen's width.
      */
     private List<String> appKeys(Map<String, Tile> installed) {
         String saved = prefs.getString(KEY_APPS, null);
         List<String> keys = new ArrayList<>();
+        keys.add(WIIOS);
         if (saved != null) {
             for (String k : saved.split(",")) {
                 if (k.isEmpty() || keys.contains(k)) continue;
-                if (k.equals(WIIOS) || installed.containsKey(k)) keys.add(k);
+                if (installed.containsKey(k)) keys.add(k);
             }
             return keys;
         }
-        keys.add(WIIOS);
         for (String pkg : getResources().getStringArray(R.array.dock_apps)) {
             if (keys.size() >= PER_ROW) break;
             if (installed.containsKey(pkg) && !keys.contains(pkg)) keys.add(pkg);
@@ -655,19 +678,14 @@ public class HomeActivity extends Activity {
         prefs.edit().putString(KEY_APPS, TextUtils.join(",", keys)).apply();
     }
 
-    /** Hold OK on a tile: move it, take it off, or the app's info. */
+    /** Hold OK on an app (not WiiOS): move it, take it off, or the app's info. */
     private void tileOptions(Tile t) {
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
-        List<String> keys = currentKeys();
-        int at = keys.indexOf(t.key);
-        if (at > 0) {
-            labels.add(getString(R.string.home_move_left));
-            actions.add(() -> move(t.key, -1));
-        }
-        if (at >= 0 && at < keys.size() - 1) {
-            labels.add(getString(R.string.home_move_right));
-            actions.add(() -> move(t.key, 1));
+        // Somewhere to go: another app besides WiiOS, which stays first.
+        if (appRow != null && appRow.getChildCount() > 2) {
+            labels.add(getString(R.string.home_move));
+            actions.add(() -> startMove(t.key));
         }
         labels.add(getString(R.string.home_remove));
         actions.add(() -> {
@@ -678,31 +696,87 @@ public class HomeActivity extends Activity {
             if (!k.isEmpty()) focusKey = k.get(Math.max(0, Math.min(i, k.size() - 1)));
             build();
         });
-        if (!t.key.equals(WIIOS)) {
-            labels.add(getString(R.string.home_app_info));
-            actions.add(() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.fromParts("package", t.key, null))));
-        }
+        labels.add(getString(R.string.home_app_info));
+        actions.add(() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", t.key, null))));
         choose(t.label, labels, actions);
     }
 
-    private void move(String key, int by) {
-        List<String> keys = currentKeys();
-        int i = keys.indexOf(key);
-        int j = i + by;
-        if (i < 0 || j < 0 || j >= keys.size()) return;
-        Collections.swap(keys, i, j);
-        saveKeys(keys);
-        focusKey = key;
-        build();
+    /** Move: the tile gets a white outline and follows ◀ ▶ along the row until OK or Back. */
+    private void startMove(String key) {
+        View tile = appRow == null ? null : appRow.findViewWithTag(key);
+        if (tile == null) return;
+        GradientDrawable outline = new GradientDrawable();
+        outline.setCornerRadius(px(RADIUS));
+        outline.setStroke(Math.max(2, px(4)), 0xFFFFFFFF);
+        tile.setForeground(outline);
+        tile.requestFocus();
+        moving = tile;
+        Toast.makeText(this, R.string.home_move_hint, Toast.LENGTH_SHORT).show();
     }
 
-    /** Add app: anything installed that isn't on the screen yet, WiiOS included. */
+    private void endMove() {
+        if (moving == null) return;
+        moving.setForeground(null);
+        moving = null;
+    }
+
+    /** One place left or right; never in front of WiiOS. Saved at once. */
+    private void shift(int by) {
+        View cell = (View) moving.getParent();
+        int i = appRow.indexOfChild(cell);
+        int j = i + by;
+        int first = WIIOS.equals(keyAt(0)) ? 1 : 0;
+        if (i < 0 || j < first || j >= appRow.getChildCount()) return;
+        appRow.removeViewAt(i);
+        appRow.addView(cell, j);
+        moving.requestFocus();
+        List<String> keys = new ArrayList<>();
+        for (int k = 0; k < appRow.getChildCount(); k++) keys.add(keyAt(k));
+        saveKeys(keys);
+    }
+
+    /** The key of the app row's tile at this place. */
+    private String keyAt(int index) {
+        View cell = appRow.getChildAt(index);
+        View tile = cell instanceof ViewGroup ? ((ViewGroup) cell).getChildAt(0) : null;
+        return tile != null && tile.getTag() instanceof String ? (String) tile.getTag() : "";
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (moving == null) return super.dispatchKeyEvent(event);
+        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (down) shift(-1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
+                if (down) shift(1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_UP:
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER:
+            case KeyEvent.KEYCODE_BUTTON_A:
+            case KeyEvent.KEYCODE_BUTTON_B:
+            case KeyEvent.KEYCODE_BACK:
+            case KeyEvent.KEYCODE_ESCAPE:
+                // Done on release, so the press that ends the move doesn't also open the app.
+                if (!down) endMove();
+                return true;
+            default:
+                return super.dispatchKeyEvent(event);
+        }
+    }
+
+    /** Add app: anything installed that isn't on the screen yet. It goes to the end of the row. */
     private void addApp() {
         Map<String, Tile> installed = installedApps();
         List<String> keys = appKeys(installed);
         List<Tile> missing = new ArrayList<>();
-        if (!keys.contains(WIIOS)) missing.add(wiiosTile());
         for (Tile t : installed.values()) if (!keys.contains(t.key)) missing.add(t);
         if (missing.isEmpty()) {
             Toast.makeText(this, R.string.home_all_added, Toast.LENGTH_SHORT).show();

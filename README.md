@@ -10,10 +10,10 @@ Español: [README.es.md](README.es.md)
 
 ## Home screen and WiiOS
 
-Home is a plain, ad-free screen in the style of [Ansub/tv-detox](https://github.com/Ansub/tv-detox) (`HomeActivity`): a big clock and the date, a network icon, rows of six 16:9 app tiles, then the TV's HDMI inputs, **Settings** and **Add app**, on a dark painted gradient. Nothing is suggested or advertised.
+Home is a plain, ad-free screen in the style of [Ansub/tv-detox](https://github.com/Ansub/tv-detox) (`HomeActivity`): a big clock and the date, a network icon, one row of 16:9 app tiles that scrolls sideways, then the TV's HDMI inputs, **Settings** and **Add app**, on a dark painted gradient. Nothing is suggested or advertised.
 
 - **WiiOS is an app, not the home screen.** It's the first tile on Home (and has its own tile in the TV's app row). Opening it plays the welcome screen and shows the channel menu; Back on the bare menu returns to Home.
-- **Your tiles.** Until you change anything, Home shows WiiOS and up to five installed TV apps. Hold OK (or press Menu) on a tile for **Move left**, **Move right**, **Remove from Home** and **App info**; **Add app** puts any installed app (or WiiOS again) on the screen.
+- **Your tiles.** WiiOS is always the first app. Until you change anything, up to five installed TV apps follow it. Hold OK (or press Menu) on any other app for **Move** (◀ ▶ carry it anywhere along the row, OK puts it down), **Remove from Home** and **App info**; **Add app** adds any installed app to the end of the row.
 - **Settings tile.** The TV's own settings, the wallpaper (Dusk, Night, Forest, Graphite) and **Choose an interface**.
 - The install script makes **Home** the TV's home screen. Everything below about the channel menu happens inside WiiOS.
 

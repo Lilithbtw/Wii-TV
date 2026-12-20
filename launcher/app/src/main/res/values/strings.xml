@@ -398,8 +398,8 @@
     <string name="home_settings_tile">Settings</string>
     <string name="home_add_app">Add app</string>
     <string name="home_all_added">Every app is already on Home</string>
-    <string name="home_move_left">Move left</string>
-    <string name="home_move_right">Move right</string>
+    <string name="home_move">Move</string>
+    <string name="home_move_hint">◀ ▶ to move it, OK when it\'s in place</string>
     <string name="home_remove">Remove from Home</string>
     <string name="home_app_info">App info</string>
     <string name="home_tv_settings">TV settings</string>
