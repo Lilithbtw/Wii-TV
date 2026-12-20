@@ -41,7 +41,7 @@ HI_FRAMES = ('s',)
 
 # The skeleton's axes in the files (Z up, facing -y): x is the Mii's left, so arms hang by turning about y and
 # swing forward and back about x.
-SIDE, DEPTH = (1, 0, 0), (0, 1, 0)
+SIDE, DEPTH = 'side', 'depth'
 ARM_DOWN = 72.0
 WALK = 6
 FRAMES = ['s'] + ['w%d' % i for i in range(WALK)] + ['d0', 'd1', 'd2'] + ['v0', 'v1', 'v2']

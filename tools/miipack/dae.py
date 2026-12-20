@@ -63,6 +63,11 @@ class Model:
                 self.images[im.get('id')] = os.path.join(self.dir, urllib.parse.unquote(f.text.strip()))
         self.material_image = self._materials(root)
         self._skeleton(root)
+        # Some exports say Z_UP but are stored Y-up (no root rotation): trust where the head is instead.
+        head = self.index.get('head')
+        if head is not None:
+            h = self.rest_world[head][:3, 3]
+            self.z_up = abs(h[2]) >= abs(h[1])
         geoms = {g.get('id'): g for g in root.iter(C + 'geometry')}
         ctrls = {c.get('id'): c for c in root.iter(C + 'controller')}
         self.parts = []
@@ -76,6 +81,7 @@ class Model:
             binds = {b.get('symbol'): b.get('target')[1:] for b in ic.iter(C + 'instance_material')}
             for p in self._parts(geom, skin, binds):
                 p.name = node.get('name') or node.get('id')
+                self._fix_bind(p)
                 self.parts.append(p)
 
     # ---- materials: material id -> texture file ---------------------------------------------------------------
@@ -238,6 +244,22 @@ class Model:
             out.append(p)
         return out
 
+    def _fix_bind(self, p):
+        """Some exports' inverse bind matrices belong to a skeleton turned 90 degrees from the one in the scene,
+        while the mesh already matches the scene. Rest pose times inverse bind should be a plain scale (units);
+        when it is a turn, take the turn out so the mesh stays put."""
+        used = [s for s, j in enumerate(p.jmap) if j >= 0]
+        if not used:
+            return
+        s0 = used[0]
+        G = self.rest_world[p.jmap[s0]] @ p.inv[s0]
+        R = G[:3, :3]
+        k = np.cbrt(abs(np.linalg.det(R))) or 1.0
+        if np.allclose(R, np.eye(3) * k, atol=1e-3 * k):
+            return
+        fix = np.linalg.inv(G) @ np.diag([k, k, k, 1.0])
+        p.inv = np.array([m @ fix for m in p.inv])
+
     # ---- posing -----------------------------------------------------------------------------------------------
 
     def pose(self, bend=None, parts=None):
@@ -265,13 +287,23 @@ class Model:
             meshes.append(m)
         return meshes
 
+    def axis(self, name):
+        """The body's axes in the file's space: 'side' toward the Mii's left, 'depth' toward its back."""
+        if name == 'side':
+            return (1.0, 0.0, 0.0)
+        if name == 'depth':
+            return (0.0, 1.0, 0.0) if self.z_up else (0.0, 0.0, -1.0)
+        return name
+
     def bends(self, moves):
-        """Turns [(joint, axis, degrees)] with axes in the file's own space into local rotations for pose().
+        """Turns [(joint, axis, degrees)] into local rotations for pose(). An axis is 'side', 'depth' or a vector
+        in the file's own space.
 
         Each move turns the joint (and everything under it) about the axis through the joint, on top of the moves
         before it, so list parents before their children."""
         bend = {}
         for name, axis, deg in moves:
+            axis = self.axis(axis)
             W = self.world(bend)[self.index[name]]
             a = np.linalg.inv(W[:3, :3]) @ np.asarray(axis, float)
             prev = bend.get(name, np.eye(4))
