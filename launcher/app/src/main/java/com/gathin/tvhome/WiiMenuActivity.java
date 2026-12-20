@@ -904,11 +904,6 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         }
         musicTheme = theme;
         menu.refreshSettings();
-        // The Home redirect's picture of the menu should show the new look too.
-        if (DeviceProfile.fireTv()) {
-            menu.removeCallbacks(saveCover);
-            menu.postDelayed(saveCover, 2500);
-        }
     }
 
     private WiiMenuView.MenuItem item(int label, Runnable action) {
