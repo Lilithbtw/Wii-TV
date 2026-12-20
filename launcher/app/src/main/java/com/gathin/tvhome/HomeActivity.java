@@ -702,7 +702,10 @@ public class HomeActivity extends Activity {
         choose(t.label, labels, actions);
     }
 
-    /** Move: the tile gets a white outline and follows ◀ ▶ along the row until OK or Back. */
+    /**
+     * Move: the tile lifts above the row with a white outline, the other apps dim, and it follows ◀ ▶ along
+     * the row until OK or Back.
+     */
     private void startMove(String key) {
         View tile = appRow == null ? null : appRow.findViewWithTag(key);
         if (tile == null) return;
@@ -712,6 +715,12 @@ public class HomeActivity extends Activity {
         tile.setForeground(outline);
         tile.requestFocus();
         moving = tile;
+        View lifted = (View) tile.getParent();
+        for (int i = 0; i < appRow.getChildCount(); i++) {
+            View cell = appRow.getChildAt(i);
+            cell.animate().alpha(cell == lifted ? 1f : 0.35f)
+                    .translationY(cell == lifted ? -px(22) : 0).setDuration(180).start();
+        }
         Toast.makeText(this, R.string.home_move_hint, Toast.LENGTH_SHORT).show();
     }
 
@@ -719,6 +728,10 @@ public class HomeActivity extends Activity {
         if (moving == null) return;
         moving.setForeground(null);
         moving = null;
+        if (appRow == null) return;
+        for (int i = 0; i < appRow.getChildCount(); i++) {
+            appRow.getChildAt(i).animate().alpha(1f).translationY(0).setDuration(180).start();
+        }
     }
 
     /** One place left or right; never in front of WiiOS. Saved at once. */
