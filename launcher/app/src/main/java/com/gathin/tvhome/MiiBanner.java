@@ -28,6 +28,8 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
     private final String label;
     /** "iiMii Maker by Nivium" when the channel opens iiMii Maker; null for the built-in channel. */
     private final String credit;
+    /** iiMii Maker's own app icon, drawn in place of the residents when the channel opens it; else null. */
+    private final Drawable appIcon;
     private final Typeface face;
     private final MiiArt art = new MiiArt();
     private final MiiArt.Pose pose = new MiiArt.Pose();
@@ -35,10 +37,11 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
     private final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
     private final RectF dst = new RectF();
 
-    MiiBanner(List<Mii> miis, String label, String credit, Typeface face) {
+    MiiBanner(List<Mii> miis, String label, String credit, Drawable appIcon, Typeface face) {
         this.miis = miis;
         this.label = label;
         this.credit = credit;
+        this.appIcon = appIcon;
         this.face = face;
     }
 
@@ -49,12 +52,12 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
 
     @Override
     public boolean animating() {
-        return crowdPack() != null;
+        return appIcon == null && crowdPack() != null;
     }
 
     @Override
     public void draw(Canvas c) {
-        MiiPack p = crowdPack();
+        MiiPack p = appIcon == null ? crowdPack() : null;
         if (p != null) {
             drawCrowd(c, p);
             return;
@@ -67,7 +70,12 @@ final class MiiBanner extends Drawable implements WiiMenuView.LiveArt {
         c.drawRect(0, 0, w, h, paint);
         paint.setShader(null);
 
-        int n = Math.min(MAX_SHOWN, miis.size());
+        if (appIcon != null) {
+            int s = Math.round(h * 0.52f), x = Math.round((w - s) / 2f), y = Math.round(h * 0.10f);
+            appIcon.setBounds(x, y, x + s, y + s);
+            appIcon.draw(c);
+        }
+        int n = appIcon != null ? 0 : Math.min(MAX_SHOWN, miis.size());
         float ground = h * 0.70f, u = h * 0.15f;
         float pitch = Math.min(w * 0.17f, w * 0.9f / Math.max(1, n));
         float x0 = w / 2f - pitch * (n - 1) / 2f;

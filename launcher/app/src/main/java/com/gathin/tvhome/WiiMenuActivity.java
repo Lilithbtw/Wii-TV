@@ -466,9 +466,9 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
     }
 
     /**
-     * The Mii Channel. With iiMii Maker by Nivium installed (https://nivium.itch.io/iimii-maker) the tile opens it,
-     * credited on the tile; without it, the built-in Mii Channel (MauroProto/wii-tv). The tile shows the plaza's
-     * residents either way.
+     * The Mii Channel. With iiMii Maker by Nivium installed (https://nivium.itch.io/iimii-maker) the tile opens it
+     * and shows its icon and a credit; without it, the built-in Mii Channel (MauroProto/wii-tv), whose tile shows
+     * the plaza's residents.
      */
     private WiiMenuView.Channel miiChannel() {
         if (miiFace == null) {
@@ -486,7 +486,15 @@ public class WiiMenuActivity extends Activity implements WiiMenuView.Listener {
         miiVersion = miiStore.version();
         Intent iiMii = ShopCatalog.launchIntent(this, MiiChannelView.IIMII_MAKER);
         String credit = iiMii == null ? null : getString(R.string.mii_iimii_credit);
-        return new WiiMenuView.Channel(miiKey(), name, new MiiBanner(miis, name, credit, miiFace), null,
+        Drawable icon = null;
+        if (iiMii != null) {
+            try {
+                icon = getPackageManager().getApplicationIcon(MiiChannelView.IIMII_MAKER);
+            } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+                icon = null;
+            }
+        }
+        return new WiiMenuView.Channel(miiKey(), name, new MiiBanner(miis, name, credit, icon, miiFace), null,
                 iiMii != null ? iiMii : new Intent(this, MiiChannelActivity.class));
     }
 

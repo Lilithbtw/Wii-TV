@@ -32,7 +32,7 @@ Everything on screen is drawn in code. The APK stays under 800 KB, so it fits TV
 
 ### Miis and iiMii Maker
 
-When [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium is installed on the TV (package `com.Nivium.iiMiiMaker`), the **Mii Channel** tile opens it. The tile keeps its name and credits "iiMii Maker by Nivium", and iiMii Maker doesn't get a second channel of its own. iiMii Maker is Nivium's app, not part of this repository: get the Android version from its itch.io page (pay what you want; consider supporting the developer) and install it yourself, for example:
+When [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium is installed on the TV (package `com.Nivium.iiMiiMaker`), the **Mii Channel** tile opens it. The tile keeps its name, shows iiMii Maker's icon and credits "iiMii Maker by Nivium", and iiMii Maker doesn't get a second channel of its own. iiMii Maker is Nivium's app, not part of this repository: get the Android version from its itch.io page (pay what you want; consider supporting the developer) and install it yourself, for example:
 
 ```sh
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk

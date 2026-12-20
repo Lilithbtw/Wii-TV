@@ -32,7 +32,7 @@ Todo lo que se ve está dibujado por código. El APK pesa menos de 800 KB, así 
 
 ### Miis e iiMii Maker
 
-Si [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, está instalado en la TV (paquete `com.Nivium.iiMiiMaker`), el mosaico **Canal Mii** lo abre. El mosaico conserva su nombre y da el crédito "iiMii Maker de Nivium", e iiMii Maker no aparece como un segundo canal. iiMii Maker es una app de Nivium, no forma parte de este repositorio: bajá la versión para Android desde su página de itch.io (pagás lo que quieras; si podés, apoyá al desarrollador) e instalala vos, por ejemplo así:
+Si [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, está instalado en la TV (paquete `com.Nivium.iiMiiMaker`), el mosaico **Canal Mii** lo abre. El mosaico conserva su nombre, muestra el ícono de iiMii Maker y da el crédito "iiMii Maker de Nivium", e iiMii Maker no aparece como un segundo canal. iiMii Maker es una app de Nivium, no forma parte de este repositorio: bajá la versión para Android desde su página de itch.io (pagás lo que quieras; si podés, apoyá al desarrollador) e instalala vos, por ejemplo así:
 
 ```sh
 TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
