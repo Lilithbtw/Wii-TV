@@ -817,8 +817,25 @@ public class HomeActivity extends Activity {
         return tile != null && tile.getTag() instanceof String ? (String) tile.getTag() : "";
     }
 
+    /** The row (app row or bottom row) a tile is in, or null. */
+    private static View rowOf(View tile) {
+        if (tile == null || !(tile.getParent() instanceof View)) return null;
+        Object row = ((View) tile.getParent()).getParent();
+        return row instanceof View ? (View) row : null;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // ◀ ▶ stay in their row: at either end they stop, instead of jumping to a tile in the other row.
+        int code = event.getKeyCode();
+        if (moving == null && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            View f = getCurrentFocus();
+            View row = rowOf(f);
+            if (row != null) {
+                View next = f.focusSearch(code == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT);
+                if (next == null || rowOf(next) != row) return true;
+            }
+        }
         if (!organizing) return super.dispatchKeyEvent(event);
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
         if (moving == null) {
