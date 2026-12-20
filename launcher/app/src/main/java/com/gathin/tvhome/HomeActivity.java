@@ -528,6 +528,7 @@ public class HomeActivity extends Activity {
                     })
                     .start();
             if (cap != null) cap.animate().alpha(has ? 1f : 0f).setDuration(180).start();
+            if (has && organizing && moving == null) organizeLook(null);
         });
         tile.setOnClickListener(v -> t.open.run());
         tile.setOnLongClickListener(v -> {
@@ -783,11 +784,11 @@ public class HomeActivity extends Activity {
         FrameLayout cell = new FrameLayout(this);
         View line = new View(this);
         GradientDrawable bar = new GradientDrawable();
-        bar.setColor(0x66FFFFFF);
-        bar.setCornerRadius(px(2));
+        bar.setColor(0xCCFFFFFF);
+        bar.setCornerRadius(px(3));
         line.setBackground(bar);
-        cell.addView(line, new FrameLayout.LayoutParams(px(4), px(TILE_H)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(4), px(ROW_STEP));
+        cell.addView(line, new FrameLayout.LayoutParams(px(6), px(TILE_H)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(6), px(ROW_STEP));
         lp.rightMargin = px(GAP);
         cell.setLayoutParams(lp);
         return cell;
@@ -806,7 +807,7 @@ public class HomeActivity extends Activity {
             if (lifted != null) alpha = cell == lifted || cell == divider ? 1f : 0.35f;
             else if (!organizing) alpha = 1f;
             else if (WIIOS.equals(keyAt(i))) alpha = 0.35f;
-            else if (dividerAt >= 0 && i > dividerAt) alpha = 0.55f;
+            else if (dividerAt >= 0 && i > dividerAt) alpha = cell.hasFocus() ? 1f : 0.5f;   // the one in focus shows
             else alpha = 1f;
             cell.animate().alpha(alpha).translationY(cell == lifted ? -px(22) : 0).setDuration(180).start();
         }
