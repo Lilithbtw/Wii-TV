@@ -66,10 +66,16 @@ def main():
             tgt[:] = [min(tgt[0], r[0]), min(tgt[1], r[1]), max(tgt[2], r[2]), max(tgt[3], r[3])]
         boxes[st] = {'head': [round(v, 3) for v in head], 'back': [round(v, 3) for v in back]}
     ui = json.load(open(OUT + 'metaui.json')) if os.path.exists(OUT + 'metaui.json') else {}
+    # Tomodachi Life bodies and outfits (bodies.py), when their optional sources were there.
+    mb = json.load(open(OUT + 'metabody.json')) if os.path.exists(OUT + 'metabody.json') else {}
+    sprites = dict(sprites)
+    sprites.update(mb.get('sprites', {}))
+    bodies = {'outfits': mb.get('outfits', []), 'frames': mb.get('frames', {}), 'shoulder': 2.06}
     pack = {
         'version': 1, 'px': m3['px'], 'shadeMax': m3['shadeMax'], 'faces': m3['faces'], 'texBox': m3['texBox'],
         'grid': m3['grid'], 'grids': m3['grids'], 'sprites': sprites, 'boxes': boxes, 'parts': m2['parts'],
         'icons': m2['icons'], 'cal': CAL, 'noseMap': NOSE_MAP, 'counts': COUNTS, 'sounds': SOUND_MAP, 'ui': ui,
+        'bodies': bodies,
     }
     with zipfile.ZipFile(ZIP, 'w') as z:
         z.writestr('pack.json', json.dumps(pack, separators=(',', ':')), compress_type=zipfile.ZIP_DEFLATED)

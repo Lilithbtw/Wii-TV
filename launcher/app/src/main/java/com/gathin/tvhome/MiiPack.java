@@ -58,6 +58,13 @@ final class MiiPack {
     /** The channel menu tile's crowd: each face's sprite, and its centre x, y and width as fractions of the tile. */
     final ArrayList<String> crowdNames = new ArrayList<>();
     final ArrayList<float[]> crowdPlaces = new ArrayList<>();
+    /**
+     * Tomodachi Life outfits (empty without them): sprite folder, name and group, the plain clothes first. A
+     * Mii's Mii.OUTFIT indexes this list. femaleCut: the outfit has its own sprites for girls (folder + "F").
+     */
+    final ArrayList<String> outfitIds = new ArrayList<>(), outfitNames = new ArrayList<>();
+    final ArrayList<Boolean> femaleCut = new ArrayList<>();
+    int walkFrames, dangleFrames, waveFrames;
     private final HashMap<String, float[]> origins = new HashMap<>();
     private final HashMap<String, float[]> grids = new HashMap<>();
     private final HashSet<String> missing = new HashSet<>();
@@ -169,6 +176,20 @@ final class MiiPack {
         counts.put(Mii.MUSTACHE, c.getInt("mustache"));
         counts.put(Mii.BEARD, c.getInt("beard"));
         sounds = j.getJSONObject("sounds");
+        JSONObject bodies = j.optJSONObject("bodies");
+        JSONArray outfits = bodies == null ? null : bodies.optJSONArray("outfits");
+        if (outfits != null) {
+            for (int i = 0; i < outfits.length(); i++) {
+                JSONObject o = outfits.getJSONObject(i);
+                outfitIds.add(o.getString("id"));
+                outfitNames.add(o.optString("name", o.getString("id")));
+                femaleCut.add(o.optBoolean("female", false));
+            }
+            JSONObject fr = bodies.optJSONObject("frames");
+            walkFrames = fr == null ? 6 : fr.optInt("walk", 6);
+            dangleFrames = fr == null ? 3 : fr.optInt("dangle", 3);
+            waveFrames = fr == null ? 3 : fr.optInt("wave", 3);
+        }
         JSONObject ui = j.optJSONObject("ui");
         JSONArray crowd = ui == null ? null : ui.optJSONArray("crowd");
         if (crowd != null) {
@@ -199,6 +220,17 @@ final class MiiPack {
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
+    }
+
+    boolean hasBodies() {
+        return !outfitIds.isEmpty();
+    }
+
+    /** The sprite folder for a Mii's outfit (the plain clothes when the pack lacks it), girls' cut included. */
+    String outfitFolder(Mii m) {
+        int o = m.v[Mii.OUTFIT];
+        if (o < 0 || o >= outfitIds.size()) o = 0;
+        return outfitIds.get(o) + (m.female() && femaleCut.get(o) ? "F" : "");
     }
 
     /** Head-unit position of a sprite's top-left pixel, or null if the pack has no such sprite. */

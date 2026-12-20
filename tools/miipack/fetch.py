@@ -3,6 +3,9 @@
 This repository keeps none of them: they are fetched from their public pages on The Spriters Resource and checked
 against the SHA-256 they had when the pack was made, so every build comes out the same. When a site turns the
 download away, open the page listed, download the file by hand and run again with --from <folder it is in>.
+
+Entries marked optional (the Tomodachi Life bodies and outfits) have no download link: get them from their pages
+the same way. Without them the pack still builds, and the bodies stay drawn in code.
 """
 import argparse
 import hashlib
@@ -57,18 +60,22 @@ def main():
     args = ap.parse_args()
     os.makedirs(DOWNLOADS, exist_ok=True)
     missing = []
+    skipped = []
     for e in json.load(open(os.path.join(HERE, 'sources.json'))):
         keep = DOWNLOADS + e['file']
         if not (os.path.exists(keep) and sha256(keep) == e['sha256']):
             got = find(args.src, e['sha256']) if args.src else None
             if got:
                 shutil.copy(got, keep)
-            else:
+            elif e.get('url'):
                 try:
                     download(e['url'], keep)
                 except (OSError, subprocess.SubprocessError):
                     pass
             if not os.path.exists(keep) or sha256(keep) != e['sha256']:
+                if e.get('optional'):
+                    skipped.append(e)
+                    continue
                 print('%-16s missing' % e['name'])
                 missing.append(e)
                 continue
@@ -84,6 +91,9 @@ def main():
         for e in missing:
             print('  %s: %s' % (e['name'], e['page']))
         sys.exit(1)
+    if skipped:
+        print('\n%d optional sources not found (Tomodachi Life bodies and outfits); their pages are in sources.json'
+              % len(skipped))
     print('\nAll sources in', SRC)
 
 

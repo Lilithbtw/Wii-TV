@@ -1476,6 +1476,11 @@ final class MiiArt {
     }
 
     void body(Canvas c, Mii m, Pose p) {
+        MiiSprites sp = sprites();
+        if (sp != null) {
+            place(m, p);
+            if (sp.body(c, m, p, pixelsPerUnit(c) > 150f)) return;
+        }
         float hs = heightScale(m), ws = weightScale(m);
         boolean fem = m.female();
         int shirt = m.shirt();

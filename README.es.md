@@ -21,7 +21,7 @@ Un menú de canales al estilo del Menú Wii, con doce canales por página. Tiene
 - **Canales.** 4 × 3 por página; las flechas cambian de página. Mantené OK (o ☰) sobre un canal para **Move**, **Hide channel** y **App info**. El orden y los canales ocultos se guardan en el dispositivo.
 - **Botones de abajo.** **WiiOS** abre los ajustes de WiiOS. **SD** abre la primera app multimedia o de archivos instalada (Kodi, VLC, X-plore, Files…). El **sobre** lista las entradas HDMI y la TV en vivo. En un stick, que no tiene entradas, lista los últimos canales que abriste.
 - **Ajustes de WiiOS.** Botones grandes al estilo de la Wii que abren las páginas del propio dispositivo: imagen, sonido, red y Wi-Fi, controles y Bluetooth, cuentas, subtítulos, protector de pantalla, idioma (más de 20; inglés por defecto), entradas HDMI, fecha y hora, accesibilidad, apps, almacenamiento, información y System Update.
-- **Canal Mii.** Los Miis pasean por una plaza, con los botones de costado (editar, nuevo, borrar, ayuda, desfile, control, correo) y un silbato que los forma por nombre, favorito, color o género. El mosaico del canal muestra a la gente caminando. Ver [Miis e iiMii Maker](#miis-e-iimii-maker).
+- **Canal Mii.** Los Miis pasean por una plaza, con los botones de costado (editar, nuevo, borrar, ayuda, desfile, control, correo) y un silbato que los forma por nombre, favorito, color o género. El mosaico del canal muestra a la gente caminando. Ver [El aspecto del Canal Mii](#el-aspecto-del-canal-mii).
 - **Shop** y **Games.** Tiendas al estilo del Canal Tienda Wii. Las apps de Play abren su página en la tienda. Las apps de código abierto se descargan e instalan desde el canal. **My Games** abre los juegos que ya están en el dispositivo, y los juegos web se juegan en pantalla completa. Los catálogos son archivos JSON de este repo (`launcher/app/src/main/res/raw/`).
 - **Canal del Tiempo.** El clima en vivo en su mosaico y un pronóstico completo (Open-Meteo; sin clave de API).
 - **Protector Now Playing.** Los colores, la tapa, el título y el avance de lo que esté sonando, más el reloj.
@@ -30,18 +30,9 @@ Un menú de canales al estilo del Menú Wii, con doce canales por página. Tiene
 
 Todo lo que se ve está dibujado por código. El APK pesa menos de 800 KB, así entra en TVs con 1 GB de RAM.
 
-### Miis e iiMii Maker
+### El aspecto del Canal Mii
 
-**Nuevo Mii** y **Editar** en el Canal Mii abren [iiMii Maker](https://nivium.itch.io/iimii-maker), de Nivium, si está instalado en la TV (paquete `com.Nivium.iiMiiMaker`). iiMii Maker es una app aparte, no forma parte de este repositorio. Bajá la versión para Android desde su página de itch.io e instalala vos, por ejemplo así:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
-TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/tv.py 'pm install -r /data/local/tmp/iimii.apk; rm -f /data/local/tmp/iimii.apk'
-```
-
-iiMii Maker guarda sus personajes como archivos `.iimii` en su propia carpeta, así que no pasean por la plaza de WiiOS. Si no está instalado, WiiOS abre su propio editor de Miis. Un perfil de WiiOS que pide un Mii nuevo siempre usa el editor propio, porque el perfil necesita que le devuelvan ese Mii.
-
-Un `miipack.zip` opcional, que armás vos con [`tools/miipack`](tools/miipack/README.md), pone las caras, peinados, interfaz y sonidos del canal original. Ni este repositorio ni sus versiones traen archivos de Nintendo.
+Un `miipack.zip` opcional, que armás vos con [`tools/miipack`](tools/miipack/README.md), pone las caras, peinados, interfaz y sonidos del canal original. También puede traer los cuerpos y 43 conjuntos de ropa de Tomodachi Life (3DS): los Miis pasean con el cuerpo del juego, en su color favorito, y en el editor **Cuerpo → la página de la remera** elige la ropa. El paquete se arma en tu computadora con archivos que bajás de The Spriters Resource y The Models Resource; ni este repositorio ni sus versiones traen archivos de Nintendo.
 
 ## Otros dispositivos
 
@@ -118,7 +109,7 @@ Para ver los nombres de paquete de tus apps: `TV_HOST=192.168.1.50 tools/venv/bi
 
 ## Aviso
 
-Es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "Wii" y "Mii" son marcas de Nintendo. El repositorio no trae nada de Nintendo: ni logos, ni tipografías, ni imágenes, ni sonidos. Todo lo que se ve está dibujado por código, y los sonidos se sintetizan con `tools/sounds/make_sounds.py`. iiMii Maker es una app de Nivium. No viene incluida acá, y este proyecto no está afiliado a ella.
+Es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "Wii" y "Mii" son marcas de Nintendo. El repositorio no trae nada de Nintendo: ni logos, ni tipografías, ni imágenes, ni sonidos. Todo lo que se ve está dibujado por código, y los sonidos se sintetizan con `tools/sounds/make_sounds.py`.
 
 ## Créditos y licencia
 
@@ -127,6 +118,5 @@ Es un proyecto de fans. No está afiliado a Nintendo ni tiene su aprobación. "W
 - [cleanyourtv](https://github.com/Gathin23/cleanyourtv) de Gathin (MIT): las herramientas ADB, los scripts para desactivar y restaurar apps y la base del launcher.
 - El aspecto de Inicio sigue a [Ansub/tv-detox](https://github.com/Ansub/tv-detox).
 - La redirección de Home en Fire TV sigue a [firetv-glass-launcher](https://github.com/ivantrj/firetv-glass-launcher) de ivantrj (MIT).
-- [iiMii Maker](https://nivium.itch.io/iimii-maker) de Nivium: el editor de Miis que abre WiiOS cuando está instalado (no viene incluido).
 - Tipografía Outfit, con licencia SIL Open Font License 1.1 (`launcher/FONT-LICENSE-OFL.txt`).
 - Licencia MIT: ver [LICENSE](LICENSE).

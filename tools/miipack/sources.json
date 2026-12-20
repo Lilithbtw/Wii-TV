@@ -94,5 +94,357 @@
   "file": "Sound_Effects.zip",
   "sha256": "3e6a44f8de77c7e508f48cd0d20961d5fe22ea3c17bcb3bf9403151b09ac1451",
   "into": "sonidos/"
+ },
+ {
+  "name": "TL Mii (Default Clothes)",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/342379/",
+  "file": "tomodachi_Characters_Mii_Default_Clothes.zip",
+  "sha256": "1bfd761c136cee466919e7abf974429a6975d87e1fa5d05c295d9cd3bb4f3ec4",
+  "into": "tomodachi/Characters - Mii (Default Clothes)/",
+  "optional": true
+ },
+ {
+  "name": "TL 015 Chinese Dress",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362106/",
+  "file": "tomodachi_Clothing_Costumes_015_Chinese_Dress.zip",
+  "sha256": "78c37821edfc3b90d0cbcaf3299b02dd9367245265b36d158ee49642e4dc8e69",
+  "into": "tomodachi/Clothing (Costumes) - 015 Chinese Dress/",
+  "optional": true
+ },
+ {
+  "name": "TL 016 Cleaning Apron",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362126/",
+  "file": "tomodachi_Clothing_Costumes_016_Cleaning_Apron.zip",
+  "sha256": "b8769499b0dbf5c23254c42621f459a0a6b163ce59687a209850344e8c62c197",
+  "into": "tomodachi/Clothing (Costumes) - 016 Cleaning Apron/",
+  "optional": true
+ },
+ {
+  "name": "TL 020 Cowboy Duds",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362107/",
+  "file": "tomodachi_Clothing_Costumes_020_Cowboy_Duds.zip",
+  "sha256": "3d481dccc30cce7744985c6adc9270dc5a1dc6b159d8fb1704f2304b36ec16de",
+  "into": "tomodachi/Clothing (Costumes) - 020 Cowboy Duds/",
+  "optional": true
+ },
+ {
+  "name": "TL 033 Grass Skirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/364073/",
+  "file": "tomodachi_Clothing_Costumes_033_Grass_Skirt.zip",
+  "sha256": "5cf3efb1aad5aa01f4d6a53e73753c0dd7327beac93cee7b875c38c2bd7c366a",
+  "into": "tomodachi/Clothing (Costumes) - 033 Grass Skirt/",
+  "optional": true
+ },
+ {
+  "name": "TL 075 Swimsuit",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/351870/",
+  "file": "tomodachi_Clothing_Costumes_075_Swimsuit.zip",
+  "sha256": "1735b9b461416ec8ca19f68cbdfb738fb487a031b2f1c408f7a66d4ea413ea9d",
+  "into": "tomodachi/Clothing (Costumes) - 075 Swimsuit/",
+  "optional": true
+ },
+ {
+  "name": "TL 077 Toga",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362108/",
+  "file": "tomodachi_Clothing_Costumes_077_Toga.zip",
+  "sha256": "237cbb5250569cdeaec2dd7c98a4bdd9e4a404d4b4269b4794e2e1451d86d048",
+  "into": "tomodachi/Clothing (Costumes) - 077 Toga/",
+  "optional": true
+ },
+ {
+  "name": "TL 080 Vegas-Performer Outfit",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362109/",
+  "file": "tomodachi_Clothing_Costumes_080_Vegas_Performer_Outfit.zip",
+  "sha256": "e5865e84c91e2f050613f653a0124adce394eb92bd5d40230d458eaba9668a9a",
+  "into": "tomodachi/Clothing (Costumes) - 080 Vegas-Performer Outfit/",
+  "optional": true
+ },
+ {
+  "name": "TL SP Vacay Swimsuit",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/470391/",
+  "file": "tomodachi_Clothing_Costumes_SP_Vacay_Swimsuit.zip",
+  "sha256": "df6350afd1815d8d7f700675d39440d6e1f92ed782351d7271883957e955e296",
+  "into": "tomodachi/Clothing (Costumes) - SP Vacay Swimsuit/",
+  "optional": true
+ },
+ {
+  "name": "TL 028 Faux-Fur Coat",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362115/",
+  "file": "tomodachi_Clothing_Feminine_028_Faux_Fur_Coat.zip",
+  "sha256": "3626fd9266471b87cec7d9b3fdec6855a5b111dc19d470b1d399a1f46977d758",
+  "into": "tomodachi/Clothing (Feminine) - 028 Faux-Fur Coat/",
+  "optional": true
+ },
+ {
+  "name": "TL 029 Flamenco Dress",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362098/",
+  "file": "tomodachi_Clothing_Feminine_029_Flamenco_Dress.zip",
+  "sha256": "e99a5d1a81dbe1d479534a9e42a18a9db623a5250dcb03bf711357514a1c44bc",
+  "into": "tomodachi/Clothing (Feminine) - 029 Flamenco Dress/",
+  "optional": true
+ },
+ {
+  "name": "TL 049 Hand-Knitted Shawl",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362116/",
+  "file": "tomodachi_Clothing_Feminine_049_Hand_Knitted_Shawl.zip",
+  "sha256": "217fa0281cb43ad8ddeecf8bc419d64b4e877c74572fe3d88e7f7244ac0475f5",
+  "into": "tomodachi/Clothing (Feminine) - 049 Hand-Knitted Shawl/",
+  "optional": true
+ },
+ {
+  "name": "TL 099 Sweet Dress",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362099/",
+  "file": "tomodachi_Clothing_Feminine_099_Sweet_Dress.zip",
+  "sha256": "e736ba0de5f2fc5dc5c6117045f93f8f7caa85b07503495a84c869267ef21f78",
+  "into": "tomodachi/Clothing (Feminine) - 099 Sweet Dress/",
+  "optional": true
+ },
+ {
+  "name": "TL 103 Tropical Dress",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362117/",
+  "file": "tomodachi_Clothing_Feminine_103_Tropical_Dress.zip",
+  "sha256": "93f638dcd9d341d480907ea3b0d43d33fd8d62019f6321a720d804c4257680d5",
+  "into": "tomodachi/Clothing (Feminine) - 103 Tropical Dress/",
+  "optional": true
+ },
+ {
+  "name": "TL SP Schoolgirl Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/351869/",
+  "file": "tomodachi_Clothing_Feminine_SP_Schoolgirl_Uniform.zip",
+  "sha256": "07cf576e920a15279ca864748f49e565c4a1e6f5ed1a9077eaf0594d93461fef",
+  "into": "tomodachi/Clothing (Feminine) - SP Schoolgirl Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 005 Basketball Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362730/",
+  "file": "tomodachi_Clothing_Formal_Wear_005_Basketball_Uniform.zip",
+  "sha256": "79a8a62c215c4941ea67d636d7236038d90fa906a25b94fa28055c3d752efe6a",
+  "into": "tomodachi/Clothing (Formal Wear) - 005 Basketball Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 034 Judo Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/523873/",
+  "file": "tomodachi_Clothing_Formal_Wear_034_Judo_Uniform.zip",
+  "sha256": "1cf0065fc4a7951c5f3c96816162696c799d27958aa2b63ca746366bd864956a",
+  "into": "tomodachi/Clothing (Formal Wear) - 034 Judo Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 045 Police Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/521314/",
+  "file": "tomodachi_Clothing_Formal_Wear_045_Police_Uniform.zip",
+  "sha256": "a18580a1b25eb664c89630e1c1133a47394ee6549dc920ecb0225e45bd2f3ce0",
+  "into": "tomodachi/Clothing (Formal Wear) - 045 Police Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 053 Silk Blouse",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362103/",
+  "file": "tomodachi_Clothing_Formal_Wear_053_Silk_Blouse.zip",
+  "sha256": "e6904691e12c8daea604c7e56f967e1d0aa787273f7a258d7aff0ef73b1db6fe",
+  "into": "tomodachi/Clothing (Formal Wear) - 053 Silk Blouse/",
+  "optional": true
+ },
+ {
+  "name": "TL 056 Soccer Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362104/",
+  "file": "tomodachi_Clothing_Formal_Wear_056_Soccer_Uniform.zip",
+  "sha256": "df5119633afe316ef4ff7693fb232db5d553e9fab8b24cd5f974b669f75eaf5b",
+  "into": "tomodachi/Clothing (Formal Wear) - 056 Soccer Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 058 Suit",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/342455/",
+  "file": "tomodachi_Clothing_Formal_Wear_058_Suit.zip",
+  "sha256": "b13960b84e2e85996edd10a429de7d6ed30f7611c68791dafc7193eac740eaef",
+  "into": "tomodachi/Clothing (Formal Wear) - 058 Suit/",
+  "optional": true
+ },
+ {
+  "name": "TL 065 Waitress Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362105/",
+  "file": "tomodachi_Clothing_Formal_Wear_065_Waitress_Uniform.zip",
+  "sha256": "d159b3c30d6317ad47b6108406f54be873eb67453318e360bcea4857760b2fd1",
+  "into": "tomodachi/Clothing (Formal Wear) - 065 Waitress Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL SP Nintendo Uniform",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362125/",
+  "file": "tomodachi_Clothing_Formal_Wear_SP_Nintendo_Uniform.zip",
+  "sha256": "fba7170509c68295fb9927f547d0998db4b47a2b729e79d77c4ee76c983f2970",
+  "into": "tomodachi/Clothing (Formal Wear) - SP Nintendo Uniform/",
+  "optional": true
+ },
+ {
+  "name": "TL 010 Camouflage Jacket",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362096/",
+  "file": "tomodachi_Clothing_Masculine_010_Camouflage_Jacket.zip",
+  "sha256": "24a362b64fc32e7d8b9d1c530fe329162368a86a46844d2d3c56f008c5373d4f",
+  "into": "tomodachi/Clothing (Masculine) - 010 Camouflage Jacket/",
+  "optional": true
+ },
+ {
+  "name": "TL 033 Leather Outfit",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362110/",
+  "file": "tomodachi_Clothing_Masculine_033_Leather_Outfit.zip",
+  "sha256": "aca16b4f778d9770a42ad56595dc1dfab6db2b848ac6ab06b0d421ae02e838ae",
+  "into": "tomodachi/Clothing (Masculine) - 033 Leather Outfit/",
+  "optional": true
+ },
+ {
+  "name": "TL 047 Puffy Jacket",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362111/",
+  "file": "tomodachi_Clothing_Masculine_047_Puffy_Jacket.zip",
+  "sha256": "97017415c00d943fc0a0541906afd94b55647ce5e47b985273764852f0b89d6c",
+  "into": "tomodachi/Clothing (Masculine) - 047 Puffy Jacket/",
+  "optional": true
+ },
+ {
+  "name": "TL 050 Rugby Shirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/523870/",
+  "file": "tomodachi_Clothing_Masculine_050_Rugby_Shirt.zip",
+  "sha256": "4b44570ccf0715c7043b4f34b39d42057520e36cd36117396c9893312a48fb6b",
+  "into": "tomodachi/Clothing (Masculine) - 050 Rugby Shirt/",
+  "optional": true
+ },
+ {
+  "name": "TL 051 Shirt & Khakis",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362112/",
+  "file": "tomodachi_Clothing_Masculine_051_Shirt_Khakis.zip",
+  "sha256": "124322f2fb822fbd1928cd305b08b8d012b0600f5b450f0262248e515866d418",
+  "into": "tomodachi/Clothing (Masculine) - 051 Shirt & Khakis/",
+  "optional": true
+ },
+ {
+  "name": "TL 066 Tank Top & Shorts",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362113/",
+  "file": "tomodachi_Clothing_Masculine_066_Tank_Top_Shorts.zip",
+  "sha256": "e30ba3146a8f1809990f82e8067befc7f47239dd11fee87af771697b8f9e5875",
+  "into": "tomodachi/Clothing (Masculine) - 066 Tank Top & Shorts/",
+  "optional": true
+ },
+ {
+  "name": "TL 069 Tiger Baseball Jacket",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362097/",
+  "file": "tomodachi_Clothing_Masculine_069_Tiger_Baseball_Jacket.zip",
+  "sha256": "4f9f35cf3ff27d6cd93f2cd7aebb6a68d5a8cecdfecbb26594d946ac575f7138",
+  "into": "tomodachi/Clothing (Masculine) - 069 Tiger Baseball Jacket/",
+  "optional": true
+ },
+ {
+  "name": "TL 073 Tweed Jacket",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362114/",
+  "file": "tomodachi_Clothing_Masculine_073_Tweed_Jacket.zip",
+  "sha256": "c1eaaaa8b056fad729c1878785ced9a7e7858f58c672b312c37ce4c7063ed17d",
+  "into": "tomodachi/Clothing (Masculine) - 073 Tweed Jacket/",
+  "optional": true
+ },
+ {
+  "name": "TL 001 Baby Jumper",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362118/",
+  "file": "tomodachi_Clothing_Unisex_001_Baby_Jumper.zip",
+  "sha256": "f4158d2f16ac8e196390b89fe17e82a4fee2f29e0f53ff6d3157412fb0a4531b",
+  "into": "tomodachi/Clothing (Unisex) - 001 Baby Jumper/",
+  "optional": true
+ },
+ {
+  "name": "TL 002 Baggy Hoodie",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362100/",
+  "file": "tomodachi_Clothing_Unisex_002_Baggy_Hoodie.zip",
+  "sha256": "1249e895504b6113e0ed5224a7f7d3f024cddc44bf8f25c2fae44125d88c7f17",
+  "into": "tomodachi/Clothing (Unisex) - 002 Baggy Hoodie/",
+  "optional": true
+ },
+ {
+  "name": "TL 004 Baggy T-Shirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/526569/",
+  "file": "tomodachi_Clothing_Unisex_004_Baggy_T_Shirt.zip",
+  "sha256": "1042b39d46a5286c82e5e03bc8408d8c878f7e3c18d421a6570388f1943d330f",
+  "into": "tomodachi/Clothing (Unisex) - 004 Baggy T-Shirt/",
+  "optional": true
+ },
+ {
+  "name": "TL 007 Bath Towel",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/341980/",
+  "file": "tomodachi_Clothing_Unisex_007_Bath_Towel.zip",
+  "sha256": "6841186aa64cb5e968c17e06c2cc35dfba621008f17b6116057a5adb510eac59",
+  "into": "tomodachi/Clothing (Unisex) - 007 Bath Towel/",
+  "optional": true
+ },
+ {
+  "name": "TL 031 Hoodie & Jeans",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362119/",
+  "file": "tomodachi_Clothing_Unisex_031_Hoodie_Jeans.zip",
+  "sha256": "490394fe4aadb1d72602cfe9abe0c31d4a3d1a0e23621b001aa6974dd2c0ee85",
+  "into": "tomodachi/Clothing (Unisex) - 031 Hoodie & Jeans/",
+  "optional": true
+ },
+ {
+  "name": "TL 038 Long-Sleeved T-Shirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362101/",
+  "file": "tomodachi_Clothing_Unisex_038_Long_Sleeved_T_Shirt.zip",
+  "sha256": "864ca3a4a8a5b6052a881b08c9381789f0765d8fdc09d8e4fe141c7d9727978d",
+  "into": "tomodachi/Clothing (Unisex) - 038 Long-Sleeved T-Shirt/",
+  "optional": true
+ },
+ {
+  "name": "TL 039 Long Coat",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362120/",
+  "file": "tomodachi_Clothing_Unisex_039_Long_Coat.zip",
+  "sha256": "44f62904b170ee4d8deca2d7ea2b1207768a5417efcb56dc77dfcd739ccb39b3",
+  "into": "tomodachi/Clothing (Unisex) - 039 Long Coat/",
+  "optional": true
+ },
+ {
+  "name": "TL 041 Overalls",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/351823/",
+  "file": "tomodachi_Clothing_Unisex_041_Overalls.zip",
+  "sha256": "cb88ae1846fa48039fe182daf843c38840a08f2c77cc4938f06d0d4a1fd16275",
+  "into": "tomodachi/Clothing (Unisex) - 041 Overalls/",
+  "optional": true
+ },
+ {
+  "name": "TL 047 Poncho",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362102/",
+  "file": "tomodachi_Clothing_Unisex_047_Poncho.zip",
+  "sha256": "4810f80fde13c3e2afe05227ac15198a10f1832a4614ba9fd961e33f1c933ee4",
+  "into": "tomodachi/Clothing (Unisex) - 047 Poncho/",
+  "optional": true
+ },
+ {
+  "name": "TL 048 Printed T-Shirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362121/",
+  "file": "tomodachi_Clothing_Unisex_048_Printed_T_Shirt.zip",
+  "sha256": "b65ef070198ccdcc9242976ee96e4e2ce1932ccbf41b5c1b81effa8638ade0ed",
+  "into": "tomodachi/Clothing (Unisex) - 048 Printed T-Shirt/",
+  "optional": true
+ },
+ {
+  "name": "TL 055 Shirt & Cardigan",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362122/",
+  "file": "tomodachi_Clothing_Unisex_055_Shirt_Cardigan.zip",
+  "sha256": "7e7e2126492b947ab5df5c570424c732acfef736dc2a0e9e8eff80f04464515a",
+  "into": "tomodachi/Clothing (Unisex) - 055 Shirt & Cardigan/",
+  "optional": true
+ },
+ {
+  "name": "TL 067 Vintage Sweatshirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362123/",
+  "file": "tomodachi_Clothing_Unisex_067_Vintage_Sweatshirt.zip",
+  "sha256": "83261f46eb58720bdce2b4f60a1b33f7d1e17ca7d5b3dee5919c9d235946975c",
+  "into": "tomodachi/Clothing (Unisex) - 067 Vintage Sweatshirt/",
+  "optional": true
+ },
+ {
+  "name": "TL SP Aloha Shirt",
+  "page": "https://models.spriters-resource.com/3ds/tomodachilife/asset/362124/",
+  "file": "tomodachi_Clothing_Unisex_SP_Aloha_Shirt.zip",
+  "sha256": "4d1d92327db48cd95e2f8939f6bcf3b519cdfa18f26f3d397c51d63558a611f9",
+  "into": "tomodachi/Clothing (Unisex) - SP Aloha Shirt/",
+  "optional": true
  }
 ]

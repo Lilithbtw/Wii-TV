@@ -21,7 +21,7 @@ A channel menu in the style of the Wii Menu, with twelve channels to a page. You
 - **Channels.** 4 × 3 per page; the arrows turn the page. Hold OK (or ☰) on a channel for **Move**, **Hide channel** and **App info**. The order and the hidden list are saved on the device.
 - **Bottom buttons.** **WiiOS** opens WiiOS Settings. **SD** opens the first installed media or file app (Kodi, VLC, X-plore, Files…). The **envelope** lists the HDMI inputs and live TV. On a stick, which has no inputs, it lists the channels you opened most recently.
 - **WiiOS Settings.** Big Wii-style buttons that open the device's own pages: Display & Picture, Sound, Network & Wi-Fi, Remotes & Bluetooth, Accounts & Sign-in, Captions, Screensaver & Sleep, Language (20+ languages, English by default), HDMI inputs, Date & Time, Accessibility, Apps, Storage, About, and System Update.
-- **Mii Channel.** Miis walk around a plaza, with the side buttons (edit, new, delete, help, parade, remote, mail) and a whistle that lines them up by name, favourite, colour or gender. The channel's tile shows the crowd walking. See [Miis and iiMii Maker](#miis-and-iimii-maker).
+- **Mii Channel.** Miis walk around a plaza, with the side buttons (edit, new, delete, help, parade, remote, mail) and a whistle that lines them up by name, favourite, colour or gender. The channel's tile shows the crowd walking. See [The Mii Channel's look](#the-mii-channels-look).
 - **Shop** and **Games.** Wii Shop-style stores. Play apps open their store page. Open-source apps download and install from the channel. **My Games** opens the games already on the device, and web games play full screen. The catalogs are JSON files in this repo (`launcher/app/src/main/res/raw/`).
 - **Forecast Channel.** Live weather on its tile and a full forecast screen (Open-Meteo; no API key).
 - **Now Playing screensaver.** Album colours, artwork, title and progress of whatever is playing, plus the clock.
@@ -30,18 +30,9 @@ A channel menu in the style of the Wii Menu, with twelve channels to a page. You
 
 Everything on screen is drawn in code. The APK stays under 800 KB, so it fits TVs with 1 GB of RAM.
 
-### Miis and iiMii Maker
+### The Mii Channel's look
 
-**New Mii** and **Edit** in the Mii Channel open [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium when it's installed on the TV (package `com.Nivium.iiMiiMaker`). iiMii Maker is a separate app, not part of this repository. Get the Android version from its itch.io page and install it yourself, for example:
-
-```sh
-TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/b64push.py iiMiiMaker.apk /data/local/tmp/iimii.apk
-TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/tv.py 'pm install -r /data/local/tmp/iimii.apk; rm -f /data/local/tmp/iimii.apk'
-```
-
-iiMii Maker keeps its own characters as `.iimii` files in its own folder, so they don't walk around the WiiOS plaza. When it isn't installed, WiiOS opens its built-in Mii editor instead. A WiiOS profile that asks for a new Mii always uses the built-in editor, because the profile needs that Mii back.
-
-An optional `miipack.zip`, which you build yourself with [`tools/miipack`](tools/miipack/README.md), swaps in the original channel's faces, hair, interface and sounds. No Nintendo file is in this repository or its releases.
+An optional `miipack.zip`, which you build yourself with [`tools/miipack`](tools/miipack/README.md), swaps in the original channel's faces, hair, interface and sounds. It can also carry the bodies and 43 outfits of Tomodachi Life (3DS): Miis then walk around in the game's own bodies, in their favourite colour, and **Body → the T-shirt page** in the Mii maker picks an outfit. The pack is built on your computer from files you download from The Spriters Resource and The Models Resource; no Nintendo file is in this repository or its releases.
 
 ## Other devices
 
@@ -116,7 +107,7 @@ Change what you like and run `launcher/build-and-install.sh` again. Settings liv
 
 ## Disclaimer
 
-This is a fan project. It is not affiliated with or endorsed by Nintendo. "Wii" and "Mii" are trademarks of Nintendo. The repository contains nothing from Nintendo: no logos, fonts, images or sounds. Everything on screen is drawn in code, and the sounds are synthesised by `tools/sounds/make_sounds.py`. iiMii Maker is Nivium's own app. It isn't included here, and this project isn't affiliated with it.
+This is a fan project. It is not affiliated with or endorsed by Nintendo. "Wii" and "Mii" are trademarks of Nintendo. The repository contains nothing from Nintendo: no logos, fonts, images or sounds. Everything on screen is drawn in code, and the sounds are synthesised by `tools/sounds/make_sounds.py`.
 
 ## Credits and licence
 
@@ -125,6 +116,5 @@ This is a fan project. It is not affiliated with or endorsed by Nintendo. "Wii" 
 - [cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Gathin (MIT): the ADB tools, the disable and restore scripts, and the base of the launcher.
 - Home's look follows [Ansub/tv-detox](https://github.com/Ansub/tv-detox).
 - The Fire TV Home redirect follows [firetv-glass-launcher](https://github.com/ivantrj/firetv-glass-launcher) by ivantrj (MIT).
-- [iiMii Maker](https://nivium.itch.io/iimii-maker) by Nivium: the Mii maker WiiOS opens when it's installed (not bundled).
 - Outfit typeface, SIL Open Font License 1.1 (`launcher/FONT-LICENSE-OFL.txt`).
 - MIT licence: see [LICENSE](LICENSE).

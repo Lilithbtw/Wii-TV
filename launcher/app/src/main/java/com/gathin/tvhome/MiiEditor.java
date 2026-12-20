@@ -61,11 +61,25 @@ final class MiiEditor {
     // ---- what each tab holds ----------------------------------------------------------------------------
 
     private int subCount() {
+        if (tab == T_BODY) return outfits() > 0 ? 2 : 0;
         return tab == T_FACE ? 2 : tab == T_EXTRA ? 4 : 0;
+    }
+
+    /** Tomodachi Life outfits in the pack (0 without them: the body tab is just height and weight). */
+    private static int outfits() {
+        MiiPack p = MiiPack.peek();
+        return p == null ? 0 : p.outfitIds.size();
+    }
+
+    /** How many options a grid property has; outfits come from the pack. */
+    private static int count(int prop) {
+        return prop == Mii.OUTFIT ? Math.max(1, outfits()) : Mii.MAX[prop] + 1;
     }
 
     private int gridProp() {
         switch (tab) {
+            case T_BODY:
+                return sub == 1 ? Mii.OUTFIT : -1;
             case T_FACE:
                 return sub == 0 ? Mii.FACE : Mii.FEATURE;
             case T_HAIR:
@@ -145,7 +159,7 @@ final class MiiEditor {
 
     private int pages() {
         int prop = gridProp();
-        return prop < 0 ? 1 : (Mii.MAX[prop] + 8) / 8;
+        return prop < 0 ? 1 : (count(prop) + 7) / 8;
     }
 
     // ---- layout ------------------------------------------------------------------------------------------
@@ -178,17 +192,15 @@ final class MiiEditor {
                 float x = 1010f + (i % 6) * 140f, y = 744f + (i / 6) * 132f;
                 add(K_FAVCOLOR, i, 0, x, y, x + 122f, y + 112f);
             }
-        } else if (tab == T_BODY) {
-            add(K_SLIDER, Mii.HEIGHT, 0, 870f, 360f, 1790f, 500f);
-            add(K_SLIDER, Mii.WEIGHT, 0, 870f, 720f, 1790f, 860f);
+        } else if (tab == T_BODY && sub == 0) {
+            addSubs();
+            float top = subCount() > 0 ? 60f : 0f;
+            add(K_SLIDER, Mii.HEIGHT, 0, 870f, 360f + top, 1790f, 500f + top);
+            add(K_SLIDER, Mii.WEIGHT, 0, 870f, 720f + top * 0.5f, 1790f, 860f + top * 0.5f);
         } else {
-            int n = subCount();
-            for (int i = 0; i < n; i++) {
-                float w = (716f - (n - 1) * 16f) / n, l = 692f + i * (w + 16f);
-                add(K_SUB, i, 0, l, 214f, l + w, 300f);
-            }
+            addSubs();
             int prop = gridProp();
-            int count = Mii.MAX[prop] + 1;
+            int count = count(prop);
             int pg = pages();
             page = Math.max(0, Math.min(pg - 1, page));
             float gw = 2 * TILE_W + COL_GAP, gh = 4 * TILE_H + 3 * ROW_GAP;
@@ -233,6 +245,14 @@ final class MiiEditor {
             }
         }
         focus = Math.min(focus, els.size() - 1);
+    }
+
+    private void addSubs() {
+        int n = subCount();
+        for (int i = 0; i < n; i++) {
+            float w = (716f - (n - 1) * 16f) / n, l = 692f + i * (w + 16f);
+            add(K_SUB, i, 0, l, 214f, l + w, 300f);
+        }
     }
 
     private int indexOf(int kind, int a, int b) {
@@ -318,7 +338,7 @@ final class MiiEditor {
         page = (page + d + pg) % pg;
         build(keep.kind == K_TILE ? null : keep);
         if (slot >= 0) {
-            int prop = gridProp(), count = Mii.MAX[prop] + 1;
+            int prop = gridProp(), count = count(prop);
             int idx = Math.min(count - 1, page * 8 + slot);
             int i = indexOf(K_TILE, idx, prop);
             if (i >= 0) focus = i;
@@ -470,8 +490,9 @@ final class MiiEditor {
             if (it.kind != K_TAB) drawItem(c, it);
         }
         if (tab == T_INFO) drawInfoLabels(c);
-        if (tab == T_BODY) drawBodyLabels(c);
-        if (pages() > 1 && tab != T_INFO && tab != T_BODY) {
+        if (tab == T_BODY && sub == 0) drawBodyLabels(c);
+        if (tab == T_BODY && sub == 1) drawOutfitName(c);
+        if (pages() > 1 && tab != T_INFO && !(tab == T_BODY && sub == 0)) {
             int i = indexOf(K_PAGE, 1, 1);
             if (i >= 0) {
                 RectF a = els.get(i).r;
@@ -532,8 +553,8 @@ final class MiiEditor {
         ui.stroke.setColor(0xFF8FA2A1);
         ui.stroke.setStrokeWidth(5f * s);
         c.drawRoundRect(p, rad, rad, ui.stroke);
-        if (tab == T_INFO || tab == T_BODY) {
-            RectF in = new RectF(ui.sr(684f, 214f, 1880f, 1046f));
+        if (tab == T_INFO || tab == T_BODY && sub == 0) {
+            RectF in = new RectF(ui.sr(684f, subCount() > 0 ? innerTop() : 214f, 1880f, 1046f));
             ui.fill.setColor(0xFFEAF4F4);
             c.drawRoundRect(in, 30f * s, 30f * s, ui.fill);
             return;
@@ -704,6 +725,26 @@ final class MiiEditor {
                 f.setColor(0xFFFFFFFF);
                 c.drawCircle(cx + u * 0.28f, cy + u * 0.3f, u * 0.09f, f);
                 break;
+            case 106:
+                ui.figure(c, cx, cy, h * 0.62f, 0xFFFFFFFF, false);
+                break;
+            case 107: {
+                // A T-shirt: the outfits.
+                path.reset();
+                path.moveTo(cx - u * 0.22f, cy - u * 0.5f);
+                path.quadTo(cx, cy - u * 0.34f, cx + u * 0.22f, cy - u * 0.5f);
+                path.lineTo(cx + u * 0.62f, cy - u * 0.28f);
+                path.lineTo(cx + u * 0.46f, cy - u * 0.02f);
+                path.lineTo(cx + u * 0.32f, cy - u * 0.1f);
+                path.lineTo(cx + u * 0.32f, cy + u * 0.55f);
+                path.lineTo(cx - u * 0.32f, cy + u * 0.55f);
+                path.lineTo(cx - u * 0.32f, cy - u * 0.1f);
+                path.lineTo(cx - u * 0.46f, cy - u * 0.02f);
+                path.lineTo(cx - u * 0.62f, cy - u * 0.28f);
+                path.close();
+                c.drawPath(path, f);
+                break;
+            }
             case 105:
                 tabIcon(c, 100, cx, cy, h);
                 f.setColor(0xFFFFB0BC);
@@ -716,6 +757,7 @@ final class MiiEditor {
     }
 
     private int subIcon(int i) {
+        if (tab == T_BODY) return i == 0 ? 106 : 107;
         if (tab == T_FACE) return i == 0 ? 100 : 105;
         return i == 0 ? 101 : i == 1 ? 102 : i == 2 ? 103 : 104;
     }
@@ -977,7 +1019,22 @@ final class MiiEditor {
 
     private void drawBodyLabels(Canvas c) {
         int ink = 0xFF4E6261;
-        ui.label(c, host.str(R.string.mii_height), 980f, 330f, 44f, ink, Paint.Align.LEFT, true);
-        ui.label(c, host.str(R.string.mii_weight), 980f, 690f, 44f, ink, Paint.Align.LEFT, true);
+        float top = subCount() > 0 ? 60f : 0f;
+        ui.label(c, host.str(R.string.mii_height), 980f, 330f + top, 44f, ink, Paint.Align.LEFT, true);
+        ui.label(c, host.str(R.string.mii_weight), 980f, 690f + top * 0.5f, 44f, ink, Paint.Align.LEFT, true);
+    }
+
+    /** The outfit under the hand (or the one worn), by its Tomodachi Life name, beside the grid. */
+    private void drawOutfitName(Canvas c) {
+        MiiPack p = MiiPack.peek();
+        if (p == null || p.outfitNames.isEmpty()) return;
+        MiiUi.Item it = focus >= 0 && focus < els.size() ? els.get(focus) : null;
+        int o = it != null && it.kind == K_TILE && it.b == Mii.OUTFIT ? it.a : mii.v[Mii.OUTFIT];
+        if (o < 0 || o >= p.outfitNames.size()) o = 0;
+        float cx = (SIDE_L + SIDE_R) / 2f;
+        RectF b = new RectF(ui.sr(SIDE_L, 214f, SIDE_R, 330f));
+        ui.fill.setColor(0xFFEEF7F7);
+        c.drawRoundRect(b, 26f * ui.s, 26f * ui.s, ui.fill);
+        ui.label(c, p.outfitNames.get(o), cx, 286f, 40f, 0xFF4E6261, Paint.Align.CENTER, true);
     }
 }

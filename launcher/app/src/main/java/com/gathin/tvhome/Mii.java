@@ -23,7 +23,9 @@ final class Mii {
     static final int GLASSES = 32, GLASSES_COLOR = 33, GLASSES_Y = 34, GLASSES_SIZE = 35;
     static final int MUSTACHE = 36, BEARD = 37, BEARD_COLOR = 38, MUSTACHE_Y = 39, MUSTACHE_SIZE = 40;
     static final int MOLE = 41, MOLE_X = 42, MOLE_Y = 43, MOLE_SIZE = 44;
-    static final int COUNT = 45;
+    /** Which of the pack's Tomodachi Life outfits the Mii wears; 0 is the plain clothes (MiiPack.outfits). */
+    static final int OUTFIT = 45;
+    static final int COUNT = 46;
 
     static final int HAIR_STYLES = 48;
     static final int EYE_TYPES = 32;
@@ -43,7 +45,7 @@ final class Mii {
             "nose", "noseY", "noseSize", "mouth", "mouthColor", "mouthY", "mouthSize",
             "glasses", "glassesColor", "glassesY", "glassesSize",
             "mustache", "beard", "beardColor", "mustacheY", "mustacheSize",
-            "mole", "moleX", "moleY", "moleSize"};
+            "mole", "moleX", "moleY", "moleSize", "outfit"};
 
     /** True once a MiiPack set the original's part counts. */
     static boolean wii;
@@ -97,6 +99,9 @@ final class Mii {
         range(MOLE_X, -8, 8);
         range(MOLE_Y, -8, 8);
         range(MOLE_SIZE, -3, 3);
+        // Kept whatever the pack offers, so a Mii loaded before (or without) the pack keeps its outfit;
+        // drawing falls back to the plain clothes when the pack has no such outfit.
+        range(OUTFIT, 0, 255);
     }
 
     /** Switches the part counts to the pack's (the original's), keyed by property. */

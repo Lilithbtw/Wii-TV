@@ -324,6 +324,72 @@ final class MiiSprites {
         c.restoreToCount(save);
     }
 
+    // ---- bodies ----------------------------------------------------------------------------------------
+
+    /**
+     * The body in the Mii's Tomodachi Life outfit, in MiiArt.body's units (feet at the origin, shoulders where
+     * MiiArt puts them); false when the pack has no bodies, so MiiArt draws one. The pose picks the nearest
+     * pre-rendered frame: waving, dangling from the hand, a step of the walk, or standing.
+     */
+    boolean body(Canvas c, Mii m, MiiArt.Pose p, boolean hi) {
+        if (!pack.hasBodies()) return false;
+        String frame = frame(p);
+        String dir = pack.outfitFolder(m);
+        String view = VIEW[p.view];
+        String name = "lo/body/" + dir + "/" + frame + "_" + view;
+        if (hi && "s".equals(frame) && p.view == MiiArt.FRONT && pack.has("hi/body/" + dir + "/s_F_c")) {
+            name = "hi/body/" + dir + "/s_F";
+        }
+        if (!pack.has(name + "_c")) return false;
+        float bob = -p.walk * 0.04f * Math.abs((float) Math.sin(p.phase));
+        int save = c.save();
+        c.translate(0f, bob);
+        c.scale(MiiArt.weightScale(m), MiiArt.heightScale(m));
+        sprite(c, name + "_c", plain(paint), 0f, 1f);
+        sprite(c, name + "_t", shade(paint, m.shirt()), 0f, 1f);
+        sprite(c, name + "_s", shade(paint, Mii.SKIN_COLORS[m.v[Mii.SKIN]]), 0f, 1f);
+        c.restoreToCount(save);
+        paint.setColorFilter(null);
+        return true;
+    }
+
+    private String frame(MiiArt.Pose p) {
+        if (p.wave > 0.3f && pack.waveFrames > 0) {
+            return "v" + level((float) Math.sin(p.wavePhase), pack.waveFrames);
+        }
+        if (p.dangle > 0.1f && pack.dangleFrames > 0) {
+            return "d" + level((float) Math.sin(p.phase * 1.7f), pack.dangleFrames);
+        }
+        if (p.walk > 0.15f && pack.walkFrames > 0) {
+            float t = (float) (p.phase / (2 * Math.PI));
+            t -= (float) Math.floor(t);
+            return "w" + Math.min(pack.walkFrames - 1, (int) (t * pack.walkFrames));
+        }
+        return "s";
+    }
+
+    /** A value from -1 to 1 as one of n frames. */
+    private static int level(float x, int n) {
+        return Math.max(0, Math.min(n - 1, Math.round((x + 1f) / 2f * (n - 1))));
+    }
+
+    /** An outfit's tile in the maker: its standing front view in the Mii's colours. */
+    private boolean outfitIcon(Canvas c, int index, Mii m, float cx, float cy, float size) {
+        if (index < 0 || index >= pack.outfitIds.size()) return false;
+        Mii w = m.copy();
+        w.v[Mii.OUTFIT] = index;
+        w.v[Mii.HEIGHT] = 64;
+        w.v[Mii.WEIGHT] = 64;
+        MiiArt.Pose p = new MiiArt.Pose();
+        float k = size / 2.6f;
+        int save = c.save();
+        c.translate(cx, cy + size * 0.48f);
+        c.scale(k, k);
+        boolean ok = body(c, w, p, false);
+        c.restoreToCount(save);
+        return ok;
+    }
+
     // ---- the maker's option icons ------------------------------------------------------------------------
 
     /** Draws an option tile's icon from the pack; false when the pack has none for it. */
@@ -331,6 +397,7 @@ final class MiiSprites {
         String name;
         Paint p = plain(paint);
         float k = size * 0.8f / 60f;
+        if (prop == Mii.OUTFIT) return outfitIcon(c, index, m, cx, cy, size);
         switch (prop) {
             case Mii.FACE:
                 name = "icon/face_" + index;
